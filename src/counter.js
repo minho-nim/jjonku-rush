@@ -9,13 +9,18 @@ function makeCounter(random=Math.random){
     roast:null,quality:[false,false,false], perfectBatches:0, pleased:0, tips:0,
     fire:beginBatch(), pot:beginBatch(1), board:beginBatch(2), tray:[null,null,null], batches:0,
     get prep(){
-      if(this.board.progress)return this.board;
+      if(this.board.progress||this.canRoll)return this.board;
       if(this.fire.hot||this.fire.resting&&this.canAdd)return this.fire;
       if(!this.board.shell)return this.pot;
       return this.board.portions.length?this.board:this.fire;
     },
     get canPrep(){return !this.ended&&!this.fever},
     get needsSpread(){return this.board.portions.some(v=>!v.spread)},
+    get canRoll(){return !!(this.board.shell&&this.board.portions.length&&!this.needsSpread&&!this.board.ready)},
+    get canTapAdd(){
+      const f=this.fire;
+      return this.canRoll&&this.canAdd&&(f.resting||f.hot&&(f.taps>=cfg.tapSteps[0]||f.wide&&f.progress>=1));
+    },
     get canAdd(){return !this.board.progress&&this.board.portions.length<3},
     get canPlate(){return this.board.ready&&this.tray.filter(v=>!v).length>=this.board.portions.length},
     guests:[], hand:null, specials:0, box:null, boxes:0
@@ -150,7 +155,7 @@ function makeCounter(random=Math.random){
       return;
     }
     if(stage===1&&!p.loaded)return;
-    if(stage===2&&(!p.shell||!p.portions.length||game.needsSpread))return;
+    if(stage===2&&!game.canRoll)return;
     game.started=true;
     if(sample&&sample.radius>=55&&sample.radius<=180)
       p.turn[sample.clockwise?0:1]+=Math.min(amount,1-p.progress);
@@ -172,15 +177,15 @@ function makeCounter(random=Math.random){
     const b=game.board;
     if(stage===undefined){
       if(b.ready){place(game.tray.indexOf(null));return}
-      if(game.fire.hot&&game.fire.taps>=cfg.tapSteps[0]||game.fire.resting&&game.canAdd){finishPan();return}
+      if(!game.canRoll&&(game.fire.hot&&game.fire.taps>=cfg.tapSteps[0]||game.fire.resting&&game.canAdd)){finishPan();return}
       stage=game.prep.stage;
       if(stage===2&&game.needsSpread){addSpread();return}
     }
     if(stage===3){addSpread();return}
     if(stage===1&&!game.pot.loaded){loadPot();return}
     if(stage===0&&!game.fire.loaded){loadPan();return}
-    if(stage===0&&game.fire.resting){finishPan();return}
-    if(stage===2&&!b.progress&&game.canAdd&&(game.fire.hot||game.fire.resting)){finishPan();return}
+    if(stage===0&&(game.fire.resting||game.canTapAdd)){finishPan();return}
+    if(stage===2&&!game.canRoll&&game.canAdd&&(game.fire.hot||game.fire.resting)){finishPan();return}
     if((stage===1||stage===2&&!b.shell)&&game.pot.ready){pour();return}
     if(stage===2&&(!b.shell||game.needsSpread))return;
     const p=station(stage);

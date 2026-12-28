@@ -348,3 +348,25 @@ console.log('OK: empty pan, parallel batches, off-heat hold, separate quality, f
   c.addSpread();c.work(2,1,circle);c.place(0);
   assert(!g.needsSpread&&g.tray.filter(Boolean).length===2);
 }
+
+// A ready board owns its tap, even if a second portion is still roasting.
+for(const action of ['board','space','pan']){
+  const c=make(),g=c.game;
+  for(let i=0;i<13;i++)c.tap();
+  assert(g.canRoll);
+  c.loadPan();
+  for(let i=0;i<4;i++){c.tap(0);c.advance(160)}
+  assert(g.canTapAdd);
+  if(action==='pan'){
+    c.tap(0);
+    assert.equal(g.board.portions.length,2);
+    assert(!g.fire.loaded&&g.needsSpread&&!g.canRoll);
+    assert.equal(g.board.portions[1].roast,'crisp');
+  }else{
+    c.tap(action==='board'?2:undefined);
+    assert.equal(g.board.portions.length,1);
+    assert.equal(g.board.progress,.25);
+    assert(g.fire.hot&&!g.canTapAdd);
+  }
+}
+console.log('OK: board and Space roll one portion, pan tap adds one portion');

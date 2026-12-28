@@ -3,7 +3,7 @@
 main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
 #counter{--board:min(95vw,105dvh);--font:min(3dvh,4.5vw);font-size:var(--font)}
 #counter:before{content:'';position:absolute;top:40%;left:0;right:0;bottom:0;border-top:4px solid #a86038;background:linear-gradient(#ffe2b3 0 2%,#bf7140 2% 2.6%,transparent 2.6%),repeating-linear-gradient(0deg,#eca463 0 3px,transparent 3px 11dvh),linear-gradient(#ffcd90,#ffe4b2 23%,#ffc789 72%,#f9ad70)}
-#counter:after{content:'';position:absolute;inset:65% 0 0;background-color:#fff3d4;background-image:linear-gradient(#f88a7e55 50%,transparent 50%),linear-gradient(90deg,#f88a7e55 50%,transparent 50%);background-size:5dvh 5dvh;border-top:3px solid #ba7544;z-index:0}
+#counter:after{content:'';position:absolute;inset:65% 0 0;background-color:#fff3d4;background-image:linear-gradient(#ef92722b 50%,transparent 50%),linear-gradient(90deg,#ef92722b 50%,transparent 50%);background-size:5dvh 5dvh;border-top:3px solid #ba7544;z-index:0}
 #cafe,#serviceTop,#guide{width:var(--board);position:absolute;left:50%;translate:-50% 0;z-index:1}
 #serviceTop{top:2%;height:9%;display:flex;justify-content:space-around;align-items:center;font-size:1.42em;text-shadow:0 2px #fff1ce}
 #serviceTop>div{width:33%;display:grid;justify-items:center;align-items:center;line-height:1.05}

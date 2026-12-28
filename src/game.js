@@ -39,13 +39,13 @@ function dialog(mode){
   $('panelText').innerHTML=help?`<ol>
   <li>카다이프를 팬에 넣고 볶아요.</li>
   <li>마시멜로를 냄비에 넣고 녹여요.</li>
-  <li>도마에 옮겨 스프레드를 쏙!</li>
-  <li>세 알까지 굴려 접시로 옮겨요.</li>
+  <li>도마에 옮겨 초록 병을 톡!</li>
+  <li>도마에서 세 알까지 굴려요.</li>
   <li>접시 → 가루 → 손님 순서로 톡!</li>
   <li>반반은 두 맛, 듬뿍은 두 번!</li>
   <li>솜씨당 20점, 취향 적중 +60점!</li>
   <li>4콤보 후 피버! 단체 주문은 15초.</li></ol>
-  <p>굴리면서 다음 재료도 준비해요. <br class="wrap">세 명을 놓치면 마감해요.<span class="keys"><br>접시 ZXC · 가루 1~5 · 손님 QWE <br class="wrap">스프레드 B · 상자 R · 피버 F</span></p>` : '';
+  <p>저으면서 다른 손으로 건네세요. <br class="wrap">세 명을 놓치면 마감해요.<span class="keys"><br>접시 ZXC · 가루 1~5 · 손님 QWE <br class="wrap">스프레드 B · 상자 R · 피버 F</span></p>` : '';
   $('version').hidden=!help;
 
   if(help){

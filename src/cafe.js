@@ -27,13 +27,13 @@ const controls=rowNames.map((row,y)=>[lanes,powders,lanes][y].map(i=>{
   b.addEventListener('click',e=>{if(e.detail===0)cafeAction(y,i)});
   return b;
 }));
-let kitchen=null,dragging=null,tipLeft=0,tipText='',lastSecond=-1;
+let kitchen=null,dragging=null,serving=false,tipLeft=0,tipText='',lastSecond=-1;
 function openCafe(){
   sfx();
   kitchen=makeCounter();
   state.paused=false;
   show('cafe');
-  clearDrag();tipLeft=0;tipText='';lastSecond=-1;
+  clearDrag();serving=false;tipLeft=0;tipText='';lastSecond=-1;
   $('flecks').replaceChildren();
   counter.classList.remove('fever');
   controls.flat().forEach(b=>{b.dataset.order=''});
@@ -106,6 +106,7 @@ function handleEvents(){
         hintCafe('듬뿍! 손님에게 주면 40점 추가',850);break;
       }
       case 'sold':
+        serving=false;
         delivery(guest,evt);
 
         if(jackpot){
@@ -119,11 +120,11 @@ function handleEvents(){
         hintCafe('별 손님 3명에게 주면 600점 추가!',1600);
         crumbs(boost,'#ff992e',12,1.15);sfx('fever');break;
       case 'cool':
-        if(!kitchen.game.hand)clearDrag();
+        if(!kitchen.game.hand)clearCarry();
         tipLeft=0;break;
       case 'offer':sfx('yay');hintCafe('단체 주문! 상자를 누르면 15초 도전',1800);break;
       case 'accept':spring($('boxSeal').firstElementChild);sfx();hintCafe('가루를 묻혀 위쪽 상자에 담아요');break;
-      case 'packed':sfx('take');spring($('boxItems'));hintCafe('쏙! 남은 맛도 채워요',650);break;
+      case 'packed':serving=false;sfx('take');spring($('boxItems'));hintCafe('쏙! 남은 맛도 채워요',650);break;
       case 'shipped':burst(boxButton,'포장 완료! +'+points);crumbs(boxButton,'#f69c27',14,1.4);spring($('cash'));sfx('jackpot');break;
       case 'late':burst(boxButton,'포장 시간 초과','bad');sfx('oops');break;
       case 'wrong':burst(guest||boxButton,'다른 맛!','bad');hintCafe('주문을 보고 가루를 다시 묻혀요');sfx('oops');break;
@@ -136,10 +137,12 @@ function handleEvents(){
 }
 function tip(g){
   const hand=g.hand;
-  if(!g.fever&&!g.lock&&!dragging&&(g.fire.hot||g.needsSpread||gestures.size||g.board.ready&&g.canPlate))return prepGuide(g);
-  if(g.board.ready&&!g.canPlate&&hand&&!hand.flavors.length&&!g.fever)return '손님에게 먼저 건네 접시를 비워요';
+  const cooking=g.fire.hot||g.needsSpread||gestures.size||g.board.ready&&g.canPlate;
+  if(!g.fever&&!g.lock&&!dragging&&!(serving&&hand)&&cooking)return prepGuide(g);
+  if(!serving&&g.board.ready&&!g.canPlate&&hand&&!hand.flavors.length&&!g.fever)return '손님에게 먼저 건네 접시를 비워요';
   if(!hand)return tipLeft>0&&!g.prep.progress?tipText:prepGuide(g);
   if(g.lock||tipLeft>0)return tipText;
+  if(!serving&&!g.fever&&!dragging&&!g.board.ready&&(g.board.portions.length||g.board.shell||g.pot.loaded||g.fire.loaded))return prepGuide(g);
   if(hand.flavors.length){
     const order=g.guests.find(v=>!v.away&&v.flavors.length===hand.flavors.length&&v.flavors.every(f=>hand.flavors.includes(f)));
     if(g.box?.active&&hand.flavors.length===1&&g.box.flavors.includes(hand.flavors[0]))return order?'상자에 담거나 손님에게 주세요':'위쪽 상자를 눌러 담아요';
@@ -149,7 +152,6 @@ function tip(g){
     if(hand.flavors.length===1&&g.guests.some(v=>!v.away&&v.flavors.length===2&&v.flavors.includes(hand.flavors[0])))return '반반 주문은 다른 가루도 한 번 더!';
     return '주문을 보고 가루를 다시 골라요';
   }
-  if(!g.fever&&(g.board.portions.length||g.board.shell||g.pot.progress)&&!g.board.ready)return prepGuide(g);
   if(g.box?.active)return '상자에 담을 맛  ·  '+g.box.flavors.filter(f=>f!==null).map(f=>powderNames[f]).join(' + ');
   if(g.box)return '상자를 누르면 도전! 15초 안에 3개 포장';
   if(g.fever)return g.stars===counterRules.starGoal?'별 완주! 피버가 끝날 때까지 2배예요':'별 손님에게 주세요! 3명을 채우면 +600점';
@@ -292,6 +294,8 @@ function renderCafe(){
 }
 function cafeAction(row,i){
   if(state.view!=='cafe'||state.paused||!kitchen)return;
+  serving=!!kitchen.game.hand&&(row!==2||!!kitchen.game.tray[i]);
+  if(serving&&!kitchen.game.lock)tipLeft=0;
   if(row===-1)kitchen.pack();
   else if(row===2&&!kitchen.game.tray[i])kitchen.place(i);
   else if(row===2){kitchen.select(i);sfx('take');tipLeft=0}
@@ -303,6 +307,10 @@ function cafeAction(row,i){
 rushButton(boxButton,()=>{if(!dragging)cafeAction(-1)});
 function clearDrag(){
   cancelPrep();
+  clearCarry();
+}
+// Only a pause, restart or game over should also release the cooking fingers.
+function clearCarry(){
   boxButton.classList.remove('aim');
   dragging=null;
   $('carry').hidden=true;
@@ -356,7 +364,7 @@ function bounds(btn){
 }
 cafe.onpointerdown=e=>{
   const b=e.target.closest('button');
-  if(!b||b.closest("#stations")||gestures.size||b.disabled||e.button!==0||dragging||state.paused)return;
+  if(!b||b.closest("#stations")||b.disabled||e.button!==0||dragging||state.paused)return;
   const row=+b.dataset.row,i=+b.dataset.slot;
   const placing=row===2&&!kitchen.game.tray[i];
   cafeAction(row,i);
@@ -378,21 +386,22 @@ cafe.onpointerup=e=>{
   const {target,coated,moved,boxes}=dragging;
   const bowl=moved&&target===-1?boxes[1].findIndex(b=>Math.abs(e.clientX-b.x)<b.w/2&&Math.abs(e.clientY-b.y)<b.h/2):-1;
   const dip=bowl>=0&&(coated||!dragging.visited.has(bowl));
-  clearDrag();
+  clearCarry();
   if(target===3){kitchen.pack(true);handleEvents()}
   else if(target>=0)cafeAction(0,target);
   else if(dip)cafeAction(1,bowl);
 };
-cafe.onlostpointercapture=cafe.onpointercancel=e=>{if(dragging?.id===e.pointerId)clearDrag()};
+cafe.onlostpointercapture=cafe.onpointercancel=e=>{if(dragging?.id===e.pointerId)clearCarry()};
 function cafeKey(e){
   if(e.code==='KeyF'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
     e.preventDefault();if(!e.repeat)fireFever();return;
   }
   if(['KeyZ','KeyX','KeyC'].includes(e.code)&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
-    if(!dragging&&!gestures.size&&!e.repeat)cafeAction(2,[1,0,2][['KeyZ','KeyX','KeyC'].indexOf(e.code)]);
+    if(!dragging&&!e.repeat)cafeAction(2,[1,0,2][['KeyZ','KeyX','KeyC'].indexOf(e.code)]);
     return;
   }
-  if(['Space','KeyV','KeyB'].includes(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!kitchen.game.fever&&!e.target.matches('#pause,#audio,#full,#box,#boost')){
+  if(e.code==='Space'&&!e.shiftKey&&e.target.matches('#pause,#audio,#full,#box,#boost,.bowl,.pan,.guest,#spread'))return;
+  if(['Space','KeyV','KeyB'].includes(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!kitchen.game.fever){
     e.preventDefault();if(!e.repeat)tapPrep(e.code==='KeyB'?3:e.code==='KeyV'?1:e.shiftKey?0:undefined);return;
   }
   const powder=['KeyA','KeyS','KeyD','KeyG','KeyH'].indexOf(e.code);

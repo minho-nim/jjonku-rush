@@ -32,27 +32,42 @@
 #stations:after{content:'';position:absolute;left:50%;top:50%;height:44%;border-left:2px dashed #a5573566;pointer-events:none}
 #cafe #stations button{width:100%;cursor:grab;justify-content:center}
 #board{grid-row:1;grid-column:1/-1}
-#board .stationTitle{top:30%;right:0;width:calc(50% - min(14dvh,28%));white-space:nowrap}
+#board .stationTitle{top:30%;right:0;width:calc(50% - min(15.3dvh,29%));white-space:nowrap}
 #board:not(.rolling) .meter{visibility:hidden}
-#board #mat{height:96%;top:1%;width:61%}
+#board #mat{height:102%;top:-2%;width:62%}
 #stations #board .meter{width:min(37%,19dvh);bottom:2%}
-#board:after{content:attr(data-count) '알';position:absolute;right:0;width:calc(50% - min(14dvh,28%));top:53%;color:#78381b;font-size:1em;line-height:1.2;paint-order:stroke fill;-webkit-text-stroke:.22em #fff3d4}
+#board:after{content:attr(data-count) '알';position:absolute;right:0;width:calc(50% - min(15.3dvh,29%));top:53%;color:#78381b;font-size:1em;line-height:1.2;paint-order:stroke fill;-webkit-text-stroke:.22em #fff3d4}
 #board[data-count="0"]:after{display:none}
 #board[data-count="0"] .stationTitle{top:40%}
 #board.receiving #mat{filter:drop-shadow(0 0 .3em #fdde31)}
 #board.receiving .stationTitle{color:#346219}
 
-#cafe #stations #spread{position:absolute;top:1%;left:0;width:calc(50% - min(14dvh,28%));height:45%;z-index:2}
-#jar{width:85%;height:63%;max-width:8.6dvh;translate:0 -12%}
+#cafe #stations #spread{position:absolute;top:1%;left:0;width:calc(50% - min(15.3dvh,29%));height:45%;z-index:2}
+#jar{width:85%;height:66%;max-width:9.2dvh;translate:0 -12%}
 #jar svg{width:100%;height:100%}
 #spread .stationTitle{top:75%;font-size:clamp(12px,3.45vw,2.25dvh)}
 #spread:disabled #jar{filter:saturate(.72);opacity:.8}
-#spread.wanted #jar{filter:drop-shadow(0 0 .23em #ffb92c)}
+#spread.wanted #jar{filter:drop-shadow(0 0 .22em #ffbf27)}
+#spread.wanted .stationTitle,#prep.add .stationTitle{
+ border-radius:1em;background:#fff7be;box-shadow:0 0 0 1.5px #76512a,0 3px #ca783a;
+ padding:0 .34em;line-height:1.25
+}
+#spread.wanted .stationTitle:after{
+ content:'';position:absolute;bottom:100%;left:50%;margin-left:-4px;border:4px solid transparent;border-bottom-color:#76512a
+}
+@media(prefers-reduced-motion:no-preference){
+ #spread.wanted #jar{animation:invite .58s ease-in-out 2}
+ @keyframes invite{50%{translate:0 -21%;rotate:-6deg}}
+}
 #spread.wanted .stationTitle{color:#406619}
+#prep.add .stationTitle{font-size:.8em}
+@media (max-aspect-ratio:3/4){
+ #serviceTop #cash.long{font-size:.86em;translate:0}
+}
 #mallowSupply{display:none}
 #pot.unloaded #mallowSupply{display:block}
 #pot.unloaded #saucepan{transform:translate(187px,48px) scale(.68)}
-#pot.unloaded #melt{top:16%;height:81%}
+#pot.unloaded #melt{top:14%;height:85%}
 #pot.unloaded :is(.meter,#mallowMix){visibility:hidden}
 #pot.melted .stationTitle{color:#35611e}
 #pot.melted #swirl{opacity:.85}
@@ -63,7 +78,7 @@
 #cafe #stations button:active{cursor:grabbing}
 #cafe #stations button:disabled{cursor:default;color:inherit}
 .stationTitle{font-size:.92em;position:absolute;top:0;line-height:1.25;color:#5b291b;paint-order:stroke fill;-webkit-text-stroke:.22em #fff3d4}
-#bench,#melt,#mat{width:99%;height:71%;position:absolute;top:17%}
+#bench,#melt,#mat{width:100%;height:77%;position:absolute;top:17%}
 .prepArt{height:100%;width:100%;overflow:visible}
 #stations .meter{position:absolute;bottom:3%;width:70%;height:min(.55em,1.2dvh);min-height:5px;background:#fff9e7;border:.085em solid #71391f;border-radius:1em;overflow:hidden}
 .meter i{display:block;width:100%;height:100%;transform-origin:left;background:#ec8d2c;transform:scaleX(0)}
@@ -106,11 +121,11 @@
  position:absolute;left:var(--press);top:-38%;height:176%;width:6px;
  border-radius:5px;transform:none!important;translate:-50% 0;background:var(--ink);border:1px solid #fff5ce
 }
-#prep #bench{top:30%;height:68%}
+#prep #bench{top:30%;height:70%}
 #stock{display:none}
 #prep[data-roast="empty"] #stock{display:block}
 #prep[data-roast="empty"] #skillet{transform:translate(211px,56px) scale(.65)}
-#prep[data-roast="empty"] #bench{top:16%;height:81%}
+#prep[data-roast="empty"] #bench{top:14%;height:85%}
 #prep:is([data-roast="empty"],[data-roast="loaded"],[data-roast="resting"]) #flames,
 #prep[data-roast="empty"] :is(#shreds,#spatula,.meter),
 #prep[data-roast="resting"] .meter,
@@ -167,16 +182,18 @@
  #cafe #stations{
    left:61%;width:38%;top:17%;height:75%;
    border:2px solid #994f27;border-radius:1em;overflow:hidden;
-   background-color:#fff0cf;background-image:linear-gradient(#f8826b44 50%,transparent 50%),linear-gradient(90deg,#f8826b44 50%,transparent 50%);
+   background-color:#fff0cf;background-image:linear-gradient(#ef92722b 50%,transparent 50%),linear-gradient(90deg,#ef92722b 50%,transparent 50%);
    background-size:7dvh 7dvh
  }
  #cafe #stations #spread{width:25%;left:0;top:0;height:47%}
- #spread .stationTitle{font-size:clamp(12px,2vw,16px)}
+ #stations #spread .stationTitle{font-size:clamp(12px,2vw,16px);top:3%}
+ #spread.wanted .stationTitle:after{display:none}
+ #spread #jar{translate:0 10%;animation:none}
  #jar{max-width:14dvh}
  #board .stationTitle,#board[data-count="0"] .stationTitle{top:1%;left:25%;right:auto;width:57%}
  #board:after{top:1%;right:7%;width:auto;font-size:.95em}
  #board[data-count="0"]:after{display:none}
- #board #mat{height:80%;width:74%;top:16%;left:25%}
+ #board #mat{height:84%;width:74%;top:14%;left:25%}
  #stations #board .meter{width:42%;left:41%}
  #stations #pot .stationTitle,#stations #prep .stationTitle{font-size:clamp(12px,2.05vw,16px)}
  #stations .stationTitle{font-size:.95em;top:1%}
@@ -198,4 +215,20 @@
  dialog[data-mode="help"] li svg{width:1.6em}
  dialog[data-mode="help"] ol{margin:.25em 0}
  dialog[data-mode="help"] p{margin-top:2px;padding-top:3px}
+}
+
+/* Leave room for both utility buttons on compact windows, including 4:3. */
+@media (min-aspect-ratio:5/4) and (max-aspect-ratio:3/2){
+ #serviceTop{max-width:calc(100vw - max(30dvh + 12vw, 238px))}
+ #serviceTop #cash.long{font-size:1em}
+}
+@media (max-height:580px) and (min-aspect-ratio:7/5){
+ #serviceTop{max-width:61vw}
+}
+@media (max-height:580px) and (orientation:landscape){
+ dialog[data-mode="help"]{padding-bottom:8px}
+}
+@media (max-height:610px){
+ #stations #prep.add .stationTitle{font-size:clamp(11px,3.55dvh,14px);line-height:1.1}
+ #stations #prep.add .meter{top:23%}
 }
