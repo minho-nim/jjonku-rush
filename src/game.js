@@ -1,25 +1,8 @@
-'use strict';
 const $=id=>document.getElementById(id);
 const state={view:'menu',paused:false};
 const read=(key)=>{try{return localStorage.getItem('dujjon.'+key)}catch{return null}};
 const save=(key,value)=>{try{localStorage.setItem('dujjon.'+key,value)}catch{}};
-let muted=read('muted')==='true', audioContext;
-function sfx(type='pop'){
-  if(muted)return;
-  try{
-    const ac=audioContext??=new AudioContext();
-    if(ac.state==='suspended')ac.resume();
-    const t=ac.currentTime, osc=ac.createOscillator(),gain=ac.createGain();
-    const [a,b,length]=({pop:[430,780,.105],yay:[540,1350,.24],oops:[270,95,.22],mix:[230,410,.065]})[type];
-    osc.frequency.setValueAtTime(a,t);
-    osc.frequency.exponentialRampToValueAtTime(b,t+length);
-    gain.gain.setValueAtTime(.001,t);
-    gain.gain.exponentialRampToValueAtTime(.095,t+.01);
-    gain.gain.exponentialRampToValueAtTime(.001,t+length);
-    osc.connect(gain).connect(ac.destination);
-    osc.start(t);osc.stop(t+length);
-  }catch{} // Audio is optional on older browsers.
-}
+let muted=read('muted')==='true';
 function soundIcon(){
   $('audio').setAttribute('aria-pressed',String(!muted));
   $('audio').setAttribute('aria-label',muted?'효과음 켜기':'효과음 끄기');
@@ -57,10 +40,10 @@ function dialog(mode){
   <li>빈 팬을 누르면 굽기 시작! 세 개까지 동시에 구워요.</li>
   <li>‘지금!’이 뜰 때 집으면 30점 추가! 늦으면 타요.</li>
   <li>쿠키 → 가루 → 손님 순서로 끌거나 눌러요.</li>
-  <li>반반 주문은 가루 두 가지를 묻혀요.</li>
-  <li>4연속 성공하면 6초간 바로 구워지고 점수 2배!</li>
-  <li>단체 주문은 선택! 상자를 누르고 8초 안에 3개를 담아요.</li></ol>
-  <p>손님 세 명을 놓치면 조기 마감해요.<br>팬 ZXC · 가루 ASD · 손님 QWE · 상자 R</p>` : '';
+  <li>반반은 가루 두 가지를 묻혀요.</li>
+  <li>4콤보 후 피버를 눌러요! 6초간 바로 굽고 점수 2배.</li>
+  <li>단체 주문은 8초 안에 세 개를 담아요.</li></ol>
+  <p>피버 중 별 손님 3명은 +600점! <br class="wrap">손님 세 명을 놓치면 마감해요.<br>팬 ZXC · 가루 ASD · 손님 QWE <br class="wrap">상자 R · 피버 F</p>` : '';
   $('version').hidden=!help;
 
   if(help) $('panelText').querySelectorAll('li').forEach((item,i)=>item.insertAdjacentHTML('afterbegin',[stoveImage(),cookieImage(),powderBowl(1),cookieImage(1,2),guestImage(0),cookieImage(2)][i]));

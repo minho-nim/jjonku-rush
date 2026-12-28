@@ -72,6 +72,9 @@ with sync_playwright() as p:
     deliver(2,2)
     assert page.inner_text('#combo')=='3콤보'
     deliver(1,1)
+    assert page.inner_text('#combo')=='피버 쓰기'
+    if mobile:hit('#boost')
+    else:page.keyboard.press('f')
     assert page.inner_text('#combo')=='피버 ×2'
     page.wait_for_selector('.ticket.special')
     special=int(page.locator('.guest:has(.ticket.special)').get_attribute('data-slot'))
@@ -89,6 +92,17 @@ with sync_playwright() as p:
     page.keyboard.press('asd'[f])
     page.keyboard.press('qwe'[guest])
     assert cash()>before
+    if '--stars' in sys.argv:
+        for n in range(3):
+            if page.locator('.got').count()==3:break
+            page.wait_for_selector('.guest.target')
+            idx=int(page.locator('.guest.target').get_attribute('data-slot'))
+            old=page.locator('.got').count()
+            deliver(n,idx)
+            assert page.locator('.got').count()==old+1
+        assert page.locator('.got').count()==3
+        assert page.is_visible('.jackpot')
+        shot('jackpot')
     if '--box' in sys.argv:
         # The first 3 customers are gone. Jump past fever, bake 3 cookies for the box.
         page.evaluate('kitchen.advance(16700-(60000-kitchen.game.left));handleEvents()')
@@ -116,6 +130,7 @@ with sync_playwright() as p:
         # Rotate stations, including cross-counter paths and two-flavour orders.
         i=0
         while page.is_visible('#counter') and page.inner_text('#seconds')!='1초':
+            if page.is_enabled('#boost'):hit('#boost')
             pan=(i+1)%3
             # If a pan is about to burn, let it cool and start the next batch.
             if page.get_attribute(selector('pan',pan),'data-heat')=='hot':
@@ -137,7 +152,7 @@ with sync_playwright() as p:
         assert '놓친 손님 3명' in page.inner_text('#receipt')
     shot('end')
     print(width,page.inner_text('#result'),flush=True)
-    assert '반반 1개' in page.inner_text('#receipt') or '--full' in sys.argv
+    assert '반반 1개' in page.inner_text('#receipt') or '--full' in sys.argv or '--stars' in sys.argv
     hit('#again')
     assert cash()==0 and page.inner_text('#seconds')=='60초'
     hit('#pause');hit('#quit')

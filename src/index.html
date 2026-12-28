@@ -43,7 +43,10 @@
 <section id="counter" hidden>
 <div id="serviceTop">
   <div class="clockSide"><span id="seconds"></span><span id="lives"></span></div>
-  <div class="feverSide"><span id="combo"></span><span class="powerline"><i id="power"></i></span></div>
+  <button id="boost" disabled aria-keyshortcuts="F">
+    <span id="combo"></span><span id="starCount"></span>
+    <span class="powerline"><i id="power"></i></span>
+  </button>
   <div id="cash"></div>
 </div>
 <button id="box" hidden><span id="boxLabel"></span><span id="boxItems"></span><span id="boxTime"></span><i></i></button>
@@ -71,9 +74,11 @@
 </main>
 <dialog aria-labelledby="panelHeading" id="panel"><h2 id="panelHeading"></h2><div id="panelText"></div><small id="version" hidden>by MINO · v@@version</small><button class="primary" id="resume"></button><button id="quit">처음으로</button></dialog>
 <script>
+'use strict';
 @@config.js
 @@counter.js
 @@cafe-art.js
+@@effects.js
 @@game.js
 @@cafe.js
 </script>

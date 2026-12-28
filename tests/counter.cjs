@@ -29,7 +29,13 @@ const make=vm.runInNewContext(['src/config.js','src/counter.js'].map(f=>fs.readF
   for(const i of [0,1,2])c.pan(i);
   c.advance(2300);
   for(const i of [0,1,2]){c.pan(i);c.dip(g.guests[i].flavors[0]);c.serve(i)}
+  assert.equal(g.heat,4);
+  assert.equal(g.fever,0);
+  c.activate();
   assert.equal(g.fever,6000);
+  assert.equal(g.target,-1);
+  c.advance(5);c.activate();
+  assert.equal(g.fever,5995);
   c.advance(1150);
   const j=g.guests.findIndex(v=>v.flavors.length===2);
   const points=g.score;
@@ -41,6 +47,33 @@ const make=vm.runInNewContext(['src/config.js','src/counter.js'].map(f=>fs.readF
   assert.equal(g.specials,1);
   assert.equal(g.score-points,580);
   assert(g.pans.every(p=>p.state==='gold'));
+  assert.equal(g.stars,1);
+  for(const n of [2,3]){
+    const i=g.target;
+    c.pan(i);c.dip(g.guests[i].flavors[0]);c.serve(i);
+    assert.equal(g.stars,n);
+  }
+  assert.equal(g.jackpots,1);
+  assert.equal(g.target,-1);
+  assert.equal(g.score-points,580+400+420+600);
+  c.advance(1300);
+  assert.equal(g.target,-1);
+  c.advance(4000);
+  assert.equal(g.fever,0);
+  assert.equal(g.stars,0);
+}
+{
+  const c=make(()=>0),g=c.game;
+  c.activate();assert.equal(g.fever,0);
+  c.pan(1);g.heat=4;c.dip(0);c.serve(1);
+  assert.equal(g.heat,4);
+  c.advance(500);c.dip(1);c.activate();
+  assert.equal(g.hand.flavors[0],1);
+  assert.equal(g.target,0);
+  c.serve(1);assert.equal(g.stars,0);
+  g.guests[0].wait=10;c.advance(15);
+  assert.equal(g.target,2);
+  c.advance(5985);assert.equal(g.target,-1);
 }
 const combos=new Set(),times=new Set();
 for(let seed=0;seed<100;seed++){

@@ -7,6 +7,6 @@ const counterRules={
   // Stagger the opening deadlines so a slow first sale doesn't empty all seats.
   patience:15500, stagger:3300, latePatience:10300, refill:1150,
   specialAfter:4, specialEvery:3, specialPatience:4000,
-  streak:4, fever:6000, base:100, doubleOrder:100, golden:30,
+  streak:4, fever:6000, starGoal:3, starBonus:600, base:100, doubleOrder:100, golden:30,
   quickTip:20, chainStep:10, maxBonus:70, missDelay:420
 };

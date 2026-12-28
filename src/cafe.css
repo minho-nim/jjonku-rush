@@ -186,3 +186,45 @@ main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
  #serviceTop #cash{translate:-.12em 0}
  #box{padding-inline:.26em;gap:.15em}
 }
+/* One banked fever, with the three rotating targets shown while it runs. */
+#boost{height:100%;min-height:0;width:33%;padding:0;flex-direction:column;gap:0;font:inherit;line-height:1.05;border:0;box-shadow:none;background:none;scale:1;translate:0;text-shadow:inherit}
+#boost:disabled{pointer-events:none;color:inherit;opacity:1}
+#boost:enabled{height:80%;border:.105em solid var(--ink);border-radius:2em;background:#ffdb51;color:#692618;box-shadow:inset 0 -.17em #ffa13c,inset 0 .16em #fff6b8,0 .11em #8f4122}
+#boost:enabled #combo{font-size:.9em;animation:charge .75s infinite alternate}
+#boost:enabled .powerline,#starCount,.fever #boost .powerline:after{display:none}
+#boost:enabled:active{translate:0 .12em}
+#boost:enabled:before{content:'';position:absolute;inset:-5px 0}
+.fever #boost #combo{font-size:.69em}
+.fever #starCount{display:flex;gap:.12em;line-height:0}
+.fever .powerline{height:.3em;width:64%}
+#starCount svg{width:.72em;height:.72em;opacity:.5;filter:grayscale(.96)}
+#starCount .got{opacity:1;filter:none;animation:stamp .23s ease-out}
+.badge{display:none;position:absolute;z-index:3;right:9%;bottom:45%;width:1.92em;height:1.92em;filter:drop-shadow(0 2px #ad5c25)}
+.badge svg,.token svg,.bite svg{width:100%;height:100%;display:block}
+.target .badge{display:block;animation:charge .47s infinite alternate}
+.target .ticket{box-shadow:0 0 0 .12em #ffca37,0 .19em #bb7127}
+.fever .target .visitor{filter:drop-shadow(0 0 .35em #fff56b)}
+.visitor{position:relative}
+.bite{position:absolute;bottom:4%;width:35%;height:46%;left:32.5%}
+.served .visitor{animation:chomp .58s ease-out}
+.crumb,.token{position:absolute;translate:-50% -50%;pointer-events:none}
+.crumb{width:.36em;height:.33em;border-radius:47% 28% 45% 35%;border:.065em solid #803814}
+.token{width:1.8em;height:1.8em}
+.burst.jackpot{animation:stamp .3s ease-out}
+#counter:has(.jackpot) #guide{visibility:hidden}
+@keyframes stamp{0%{scale:.5}50%{scale:1.25}100%{scale:1}}
+@keyframes charge{from{scale:.96;rotate:-3deg}to{scale:1.045;rotate:3deg}}
+@keyframes chomp{0%{transform:scale(1)}18%{transform:scale(1.1,.82)}44%{transform:translateY(-10%) scale(.94,1.09) rotate(4deg)}67%{transform:scale(1.05,.94)}100%{transform:scale(1)}}
+@media(max-aspect-ratio:3/4){
+ .badge{right:1%}
+ #boost:enabled{height:min(88%,2.45em);font-size:.93em}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .fever #boost{font-size:.95em;flex-direction:row;flex-wrap:wrap;column-gap:.25em}
+ .fever #boost .powerline{margin:0}
+ .badge{right:8%}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #panelText .wrap{display:none}
+ #panelText p{word-spacing:.1em}
+}

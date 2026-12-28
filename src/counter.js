@@ -4,7 +4,7 @@ function makeCounter(random=Math.random){
   const slots=[0,1,2];
   const game={
     left:cfg.duration, lives:cfg.hearts, sales:0, score:0, chain:0, peak:0,
-    heat:0, fever:0, lock:0, started:false, ended:false, lost:0, burnt:0,
+    heat:0, fever:0, target:-1, stars:0, jackpots:0, lock:0, started:false, ended:false, lost:0, burnt:0,
     pans:slots.map(i=>({state:i===1?'gold':'idle',age:i===1?cfg.cook:0})),
     guests:[], hand:null, specials:0, box:null, boxes:0
   };
@@ -26,7 +26,8 @@ function makeCounter(random=Math.random){
   }
   for(const i of slots)game.guests.push(customerAt(i,true));
   function breakChain(){
-    game.chain=0;game.heat=0;
+    game.chain=0;
+    if(game.heat<cfg.streak)game.heat=0;
   }
   function end(){
     game.ended=true;game.hand=null;
@@ -78,11 +79,23 @@ function makeCounter(random=Math.random){
   function countOrder(count){
     game.sales+=count;game.chain++;
     game.peak=Math.max(game.peak,game.chain);
-    if(!game.fever&&++game.heat===cfg.streak){
-      game.heat=0;game.fever=cfg.fever;
-      for(const j of slots)setPan(j,'gold',cfg.cook);
-      emit('fever',-1);
+    if(!game.fever&&game.heat<cfg.streak&&++game.heat===cfg.streak)emit('charged',-1);
+  }
+  function assignStar(){
+    if(!game.fever||game.stars>=cfg.starGoal){
+      game.target=-1;
+      return;
     }
+    if(game.target>=0&&!game.guests[game.target].away)return;
+    const waiting=slots.filter(i=>!game.guests[i].away);
+    game.target=waiting.length?waiting[pick(waiting.length)]:-1;
+  }
+  function activate(){
+    if(game.ended||game.heat!==cfg.streak||game.fever)return;
+    game.heat=0;game.fever=cfg.fever;game.stars=0;
+    for(const i of slots)setPan(i,'gold',cfg.cook);
+    assignStar();
+    emit('fever',-1);
   }
   function updateBox(dt){
     const box=game.box;
@@ -134,7 +147,14 @@ function makeCounter(random=Math.random){
     game.score+=points;
     g.away=cfg.refill;
     useCookie();
-    emit('sold',i,{points,gold:h.gold,special});
+    const star=game.target===i;
+    const jackpot=star&&++game.stars===cfg.starGoal;
+    if(jackpot){
+      game.score+=cfg.starBonus;
+      game.jackpots++;
+    }
+    emit('sold',i,{points,gold:h.gold,special,flavors:h.flavors,star,jackpot});
+    if(star)assignStar();
     countOrder(1);
   }
   function advance(dt){
@@ -144,7 +164,12 @@ function makeCounter(random=Math.random){
     updateBox(dt);
     game.lock=Math.max(0,game.lock-dt);
     const cookingTime=Math.max(0,dt-game.fever);
+    const wasFever=game.fever>0;
     game.fever=Math.max(0,game.fever-dt);
+    if(wasFever&&!game.fever){
+      game.stars=0;
+      emit('cool',-1);
+    }
     for(const i of slots){
       const p=game.pans[i],g=game.guests[i];
       if(i!==game.hand?.i&&cookingTime&&p.state!=='idle'&&p.state!=='burnt'){
@@ -164,6 +189,7 @@ function makeCounter(random=Math.random){
         }
       }
     }
+    assignStar();
   }
-  return {game,events,advance,pan,dip,serve,pack};
+  return {game,events,advance,pan,dip,serve,pack,activate};
 }
