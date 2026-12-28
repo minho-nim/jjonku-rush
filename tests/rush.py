@@ -47,8 +47,8 @@ with sync_playwright() as p:
             for pt in pts[1:]:page.mouse.move(*pt,steps=steps)
             page.mouse.up()
     def order(i):
-        label=page.get_attribute(selector('guest',i),'aria-label').split('손님 ')[1]
-        return [['코코아','딸기','말차'].index(name) for name in label.split(' + ')]
+        label=page.get_attribute(selector('guest',i),'aria-label').split('손님 ')[1].split(' · ')[0]
+        return [['코코아','딸기','말차','인절미','흑임자'].index(name) for name in label.split(' + ')]
     def cash():
         return int(page.inner_text('#cash')[:-1])
     def deliver(pan,i):
@@ -77,10 +77,12 @@ with sync_playwright() as p:
         x,y=center('bowl',1)
         d=page.locator('.bowl').first.bounding_box()['width']*.26
         trace([center('pan',1),(x,y),(x+d,y),(x-d,y),center('guest',1)])
-        assert cash()==190,cash()
+        assert cash()==310,cash()
     else:
         deliver(1,1)
-        assert cash()==150
+        assert cash()==270,cash()
+    assert page.locator('.guest[data-mood=love]').count()==1
+    shot('love')
     hit('#pause')
     page.wait_for_selector("#panel:visible")
     time=page.inner_text('#seconds')
@@ -108,11 +110,11 @@ with sync_playwright() as p:
     guest=(special+1)%3
     page.wait_for_selector(selector('guest',guest)+':not(.served)')
     f=order(guest)[0]
-    swipe(0,[(f+1)%3],guest)
+    swipe(0,[(f+1)%5],guest)
     assert '다시' in page.inner_text('#guide')
     page.wait_for_timeout(550)
     before=cash()
-    page.keyboard.press('asd'[f])
+    page.keyboard.press('12345'[f])
     page.keyboard.press('qwe'[guest])
     assert cash()>before
     if '--stars' in sys.argv:
@@ -142,7 +144,7 @@ with sync_playwright() as p:
         hit('#resume')
 
         before=cash()
-        flavors=[['코코아','딸기','말차'].index(name) for name in page.get_attribute('#boxItems','aria-label').split()]
+        flavors=[['코코아','딸기','말차','인절미','흑임자'].index(name) for name in page.get_attribute('#boxItems','aria-label').split()]
         swipe(0,[flavors[0]],None)
         assert page.locator('#boxItems b').count()==1
         shot('box')
@@ -150,7 +152,7 @@ with sync_playwright() as p:
         assert page.locator('#boxItems b').count()==2
         batch()
         page.wait_for_selector('#box.accepted')
-        for key in ('c','asd'[flavors[2]],'r'):page.keyboard.press(key)
+        for key in ('c','12345'[flavors[2]],'r'):page.keyboard.press(key)
         assert cash()==before+900 and not page.is_visible('#box'),(page.inner_text('#guide'),cash())
         print('Box OK',width,flavors,flush=True)
     if '--full' in sys.argv:
@@ -168,13 +170,13 @@ with sync_playwright() as p:
             i=(i+1)%3
             page.wait_for_timeout(540)
         page.wait_for_selector('#result:visible')
-        assert '놓친 손님 3명' not in page.inner_text('#receipt')
+        assert '손님을 놓쳤어요' != page.inner_text('#result h2')
     else:
         page.wait_for_selector('#result:visible',timeout=35000)
-        assert '놓친 손님 3명' in page.inner_text('#receipt')
+        assert '손님을 놓쳤어요' == page.inner_text('#result h2')
     shot('end')
     print(width,page.inner_text('#result'),flush=True)
-    assert '반반 1개' in page.inner_text('#receipt') or '--full' in sys.argv or '--stars' in sys.argv or '--box' in sys.argv
+    assert '명품 ' in page.inner_text('#receipt') and '하트 눈 ' in page.inner_text('#receipt')
     hit('#again')
     assert cash()==0 and page.inner_text('#seconds')=='60초'
     hit('#pause');hit('#quit')

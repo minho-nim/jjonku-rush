@@ -12,15 +12,16 @@ function fireFever(){
 rushButton(boost,fireFever);
 const lanes=[0,1,2];
 const rowNames=['guest','bowl','pan'];
-const controls=rowNames.map((row,y)=>lanes.map(i=>{
+const powders=powderNames.map((_,i)=>i);
+const controls=rowNames.map((row,y)=>(y===1?powders:lanes).map(i=>{
   const b=document.createElement('button');
   b.type='button'; b.className=row;
   b.dataset.row=y; b.dataset.slot=i;
-  b.innerHTML=[
-    '<span class="ticket"></span><span class="visitor"></span><span class="badge">'+starIcon+'</span><span class="patience"><i></i></span>',
-    powderBowl(i)+'<span class="bowlLabel">'+powderNames[i]+'</span>',
+  b.innerHTML=y===0?
+    '<span class="ticket"></span><span class="visitor"></span><span class="badge">'+starIcon+'</span><span class="patience"><i></i></span>':y===1?
+    powderBowl(i)+'<span class="bowlLabel">'+powderNames[i]+'</span>':
     plateImage()+'<span class="bake"></span><span class="tag"></span>'
-  ][y];
+  ;
   if(y===1)b.setAttribute('aria-label',powderNames[i]+' 가루');
   $(row+'Row').append(b);
   b.addEventListener('click',e=>{if(e.detail===0)cafeAction(y,i)});
@@ -43,12 +44,12 @@ function cafeOver(){
   const g=kitchen.game;
   clearDrag();
   show('result');
-  const best=Math.max(0,Number(read('batchBest'))||0);
-  save('batchBest',Math.max(best,g.score));
+  const best=Math.max(0,Number(read('tasteBest'))||0);
+  save('tasteBest',Math.max(best,g.score));
   $('result').querySelector('h2').textContent=g.lives===0?'손님을 놓쳤어요':g.score>best?'최고 기록!':'영업 종료!';
   $('stars').textContent=g.sales+'개 판매 · '+g.score+'점';
   $('score').textContent='최대 '+g.peak+'콤보  ·  최고 '+Math.max(best,g.score)+'점';
-  $('receipt').textContent=(g.jackpots?'별 완주 '+g.jackpots+'회 · ':'')+'상자 '+g.boxes+'개 · 반반 '+g.specials+'개 · '+(g.jackpots?'':'조리 '+g.batches+'판 · ')+'놓친 손님 '+g.lost+'명';
+  $('receipt').textContent='명품 '+g.perfectBatches+'판 · 취향 적중 '+g.tips+'명 · 하트 눈 '+g.pleased+'명';
   $('again').focus({preventScroll:true});
   sfx(g.sales?'yay':'oops');
 }
@@ -76,7 +77,7 @@ function handleEvents(){
         tipLeft=0;sfx(i===1?'stretch':'roll');break;
       case 'batch':
         sfx('yay');
-        hintCafe(kitchen.game.sales===0&&kitchen.game.guests[1].id===2&&!kitchen.game.guests[1].away?'쿠키를 딸기 가루에 묻혀 토끼에게 쓱!':kitchen.game.gold?'노릇노릇! 한 알마다 30점 추가':'세 알 완성! 가루를 묻혀 주세요',1450);
+        hintCafe(kitchen.game.quality.map((v,j)=>v?['바삭','쫀득','동글'][j]:['덜 볶음','두꺼운 피','울퉁불퉁'][j]).join(' · '),1400);
         break;
       case 'take':sfx('take');tipLeft=0;break;
       case 'plain':hintCafe('가루를 먼저 묻혀요');break;
@@ -93,7 +94,7 @@ function handleEvents(){
       }
       case 'sold':
         delivery(guest,evt);
-        burst(guest,(star?'별! ':special?'반반! ':evt.extra?'듬뿍! ':gold?'딱 좋아! ':'')+'+'+points);
+
         if(jackpot){
           burst($('guide'),'별 완주! +'+counterRules.starBonus,'jackpot');
           hintCafe('별 세 개 완성! 보너스 +'+counterRules.starBonus,1500);
@@ -128,6 +129,9 @@ function tip(g){
   if(hand){
     if(!hand.flavors.length)return '손님이 원하는 가루에 쿠키를 묻혀요';
     const name=hand.flavors.map(f=>powderNames[f]).join(' + ');
+    const order=g.guests.find(v=>!v.away&&v.flavors.length===hand.flavors.length&&v.flavors.every(f=>hand.flavors.includes(f)));
+    if(order?.animal===3&&!hand.extra)return '판다는 듬뿍! 같은 가루를 한 번 더 눌러요';
+    if(order?.animal===4&&!hand.extra)return '돼지는 가루를 살짝만! 바로 주세요';
     return name+'  ·  주문한 손님에게 주세요';
   }
   if(g.fever)return g.stars===counterRules.starGoal?'별 완주! 피버가 끝날 때까지 2배예요':'별 손님에게 주세요! 3명을 채우면 +600점';
@@ -136,14 +140,25 @@ function tip(g){
   return g.sales?'그릇 안에서 좌우로 굴리면 듬뿍 +40점!':'쿠키를 잡고 가루를 거쳐 손님까지!';
 }
 function paintGuest(b,g,i){
+  const reaction=g.reaction;
   if(b.dataset.order!==String(g.id)){
     b.dataset.order=g.id;
     const t=b.querySelector('.ticket');
     const label=g.flavors.map(f=>powderNames[f]).join(' + ');
+    const wish=wishes[g.animal].name;
     t.classList.toggle('special',g.flavors.length===2);
-    t.innerHTML=g.flavors.map(f=>cookieImage(f,-1,false)).join('<b>+</b>')+'<span>'+label+'</span>';
+    t.innerHTML='<strong>'+g.flavors.map(f=>cookieImage(f,-1,false)).join('<b>+</b>')+
+      (g.flavors.length===1?label:'')+'</strong><small>'+wish+'</small>';
     b.querySelector('.visitor').innerHTML=guestImage(g.animal);
-    b.setAttribute('aria-label',(i+1)+'번 손님 '+label);
+    b.setAttribute('aria-label',(i+1)+'번 손님 '+label+' · '+wish);
+    b.dataset.mood='';
+  }
+  if(reaction&&!b.dataset.mood){
+    b.dataset.mood=reaction.mood;
+    const praise=reaction.comment;
+    b.querySelector('.ticket').innerHTML='<strong>'+praise+'</strong><small>'+
+      (reaction.tip?'팁 포함 ':'')+'+'+reaction.points+'</small>';
+    b.setAttribute('aria-label',praise+' '+reaction.points+'점');
   }
   const ratio=g.wait/g.total;
   b.classList.toggle('leaving',!!g.away&&!g.wait);
@@ -154,15 +169,16 @@ function paintGuest(b,g,i){
 function paintPlate(b,g,i){
   const held=g.hand?.i===i;
   const f=held?g.hand.flavors:[];
-  const key=held?'held'+f.join('')+g.hand.extra:g.plates[i]?(g.gold?'gold':'ready'):'empty';
+  const grade=g.quality.filter(Boolean).length;
+  const key=held?'held'+f.join('')+g.hand.extra:g.plates[i]?('grade'+grade):'empty';
   if(key===b.dataset.status)return;
   b.dataset.status=key;
   b.disabled=!g.plates[i];
   b.classList.toggle('carried',held);
-  const label=held?(g.hand.extra?'듬뿍!':f.length?f.map(n=>powderNames[n]).join('+'):'선택 중'):b.disabled?'빈 접시':g.fever?'피버!':g.gold?'완벽!':'완성';
+  const label=held?(g.hand.extra?'듬뿍!':f.length?f.map(n=>powderNames[n]).join('+'):'선택 중'):b.disabled?'빈 접시':['투박','보통','우수','명품'][grade];
   b.querySelector('.tag').textContent=label;
   b.setAttribute('aria-label',(i+1)+'번 쿠키 '+label);
-  b.querySelector('.bake').innerHTML=b.disabled?'':cookieImage(f[0],f[1]);
+  b.querySelector('.bake').innerHTML=b.disabled?'':cookieImage(f[0],f[1],true,g.quality);
 }
 function paintBox(box,fever){
   boxButton.hidden=!box;
@@ -231,13 +247,13 @@ function renderCafe(){
     controls[0][i].classList.toggle('match',!guest.away&&coat.length===guest.flavors.length&&coat.every(f=>guest.flavors.includes(f)));
     paintGuest(controls[0][i],g.guests[i],i);
     if(!g.prep)paintPlate(controls[2][i],g,i);
-    controls[1][i].classList.toggle('coated',!!g.hand?.flavors.includes(i));
   }
+  for(const i of powders)controls[1][i].classList.toggle('coated',coat.includes(i));
   $('carry').classList.toggle('extra',!!g.hand?.extra);
   if(g.hand&&dragging){
     const f=g.hand.flavors,mark=f.join(':');
     if($('carry').dataset.dip!==mark){
-      $('carry').innerHTML=cookieImage(f[0],f[1]);
+      $('carry').innerHTML=cookieImage(f[0],f[1],true,g.quality);
       $('carry').dataset.dip=mark;
     }
   }
@@ -276,13 +292,13 @@ function dragTo(e){
   const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/10));
   for(let j=1;j<=n;j++){
     const xx=x+dx*j/n, yy=y+dy*j/n;
-    const f=boxes[1].findIndex(b=>((xx-b.x)/(b.w*.39))**2+((yy-b.y)/(b.h*.29))**2<1);
+    const f=boxes[1].findIndex(b=>((xx-b.x)/(b.w*.39))**2+((yy-b.y+b.h*.06)/(b.h*.19))**2<1);
     if(f!==-1&&!dragging.visited.has(f)){
       dragging.visited.add(f);cafeAction(1,f);
     }
     // Require a short pass in both directions inside one bowl. A straight
     // diagonal swipe to a guest still yields just the normal coating.
-    if(f!==-1&&!kitchen.game.hand.extra){
+    if(f!==-1&&Math.abs(dx)>Math.abs(dy)*1.4&&!kitchen.game.hand.extra){
       const rub=dragging.rub[f],delta=dx/n/boxes[1][f].w;
       if(delta>0)rub.right+=delta;else rub.left-=delta;
       if(rub.right>.17&&rub.left>.17&&kitchen.game.hand.flavors.includes(f))cafeAction(1,f);
@@ -312,7 +328,7 @@ cafe.onpointerdown=e=>{
   const g=kitchen.game;
   if(row===0||!g.hand||g.lock||(row===2&&g.hand.i!==i))return;
   const boxes=controls.map(row=>row.map(bounds));
-  dragging={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId,visited:new Set(row===1?[i]:[]),boxes,target:-1,rub:lanes.map(()=>({left:0,right:0})),shipping:!boxButton.hidden};
+  dragging={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId,visited:new Set(row===1?[i]:[]),boxes,target:-1,rub:powders.map(()=>({left:0,right:0})),shipping:!boxButton.hidden};
   delete $('carry').dataset.dip;
   renderCafe();
   cafe.setPointerCapture(e.pointerId);
@@ -334,10 +350,15 @@ function cafeKey(e){
   if(e.code==='Space'&&kitchen.game.prep&&!e.target.matches('#pause,#audio,#full,#box,#boost')){
     e.preventDefault();if(!e.repeat&&!gesture)tapPrep();return;
   }
-  const key=['KeyQ','KeyW','KeyE','KeyA','KeyS','KeyD','KeyZ','KeyX','KeyC','KeyR'].indexOf(e.code);
+  const powder=['KeyA','KeyS','KeyD','KeyG','KeyH'].indexOf(e.code);
+  const num=['Digit1','Digit2','Digit3','Digit4','Digit5'].indexOf(e.code);
+  if(Math.max(powder,num)>=0&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+    e.preventDefault();if(!e.repeat&&!dragging)cafeAction(1,Math.max(powder,num));return;
+  }
+  const key=['KeyQ','KeyW','KeyE','KeyZ','KeyX','KeyC','KeyR'].indexOf(e.code);
   if(key<0||e.altKey||e.ctrlKey||e.metaKey)return;
   e.preventDefault();
-  if(!e.repeat&&!dragging)cafeAction(key===9?-1:Math.floor(key/3),key%3);
+  if(!e.repeat&&!dragging)cafeAction(key===6?-1:key<3?0:2,key%3);
 }
 function updateCafe(elapsed){
   if(state.paused||!kitchen)return;

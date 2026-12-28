@@ -39,7 +39,7 @@ with sync_playwright() as p:
             if i==5:check('round','#bench')
         check('serve','.pan:nth-child(3) .tag','#cash')
         for key in 'xsw':page.keyboard.press(key)
-        assert page.inner_text('#cash')=='150점'
+        assert 150<=int(page.inner_text('#cash')[:-1])<=270
         page.keyboard.press('Escape')
         check('pause','#quit')
         page.keyboard.press('Escape')

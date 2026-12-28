@@ -70,7 +70,8 @@ function drawPrep(p){
     bench.innerHTML=prepArt[stage];
     prep.setAttribute('aria-label',prepTitles[stage]);
     Array.from($('steps').children).forEach((el,i)=>{
-      el.className=i===stage?'now':i<stage?'done':'';
+      el.className=i===stage?'now':i<stage?(p.made[i]?'done':'missed'):'';
+      el.textContent=i<stage?(p.made[i]?['바삭!','쫀득!'][i]:'아쉬워'):[ '카다이프 볶기','피 늘리기','굴리기'][i];
     });
   }
   const t=p.progress;
@@ -98,9 +99,10 @@ function drawPrep(p){
   }
 }
 function prepGuide(p){
-  if(p.stage===0)return '팬을 좌우로 쓱쓱! 여러 번 눌러도 돼요';
-  if(p.stage===1)return p.left>=1?'오른쪽으로 피를 쭉 당겨요!':p.right>=1?'왼쪽으로 피를 쭉 당겨요!':'피를 왼쪽과 오른쪽으로 쭉 늘려요';
-  return '도마 위에 원을 그려 동글동글 굴려요';
+  if(p.taps)return '박자를 맞춰 톡톡! 탭이나 스페이스로 계속';
+  if(p.stage===0)return '팬 양 끝까지 쓱쓱! 넓게 볶으면 바삭해요';
+  if(p.stage===1)return p.left>=1?'오른쪽으로 피를 쭉 당겨요!':p.right>=1?'왼쪽으로 피를 쭉 당겨요!':'양쪽을 한 번씩 길게 당기면 쫀득해요';
+  return '점선을 따라 한 방향으로 동그랗게 굴려요';
 }
 function point(e){
   const box=bench.firstElementChild.getBoundingClientRect();
@@ -115,7 +117,7 @@ prep.onpointerdown=e=>{
   if(e.button!==0||gesture||state.paused||!kitchen.game.prep)return;
   e.stopPropagation();
   const p=kitchen.game.prep;
-  gesture={id:e.pointerId,stage:p.stage,...point(e),moved:false,mark:Math.floor(p.progress*4)};
+  gesture={id:e.pointerId,stage:p.stage,...point(e),pull:0,moved:false,mark:Math.floor(p.progress*4)};
   prep.setPointerCapture(e.pointerId);
 };
 function movePrep(e){
@@ -124,17 +126,20 @@ function movePrep(e){
   const {x,y}=point(e),dx=x-g.x,dy=y-g.y;
   if(!g.moved&&Math.hypot(dx,dy)<9)return;
   g.moved=true;
-  if(p.stage===0)kitchen.work(0,Math.abs(dx)/730);
+  if(p.stage===0)kitchen.work(0,Math.abs(dx)/730,null,{min:Math.min(x,g.x),max:Math.max(x,g.x)});
   else if(p.stage===1){
     // Pull outwards from the centre. A sweep back through the centre can stretch both ends.
     const right=dx>0;
     const dist=right?Math.max(0,x-Math.max(290,g.x)):Math.max(0,Math.min(290,g.x)-x);
-    kitchen.work(1,dist/126,right?'right':'left');
+    if(dx&&right!==g.right){g.pull=0;g.right=right}
+    g.pull+=dist;
+    kitchen.work(1,dist/126,right?'right':'left',{length:g.pull});
   }else{
     const a=Math.atan2(g.y-154,g.x-290),b=Math.atan2(y-154,x-290);
-    const arc=Math.abs(Math.atan2(Math.sin(b-a),Math.cos(b-a)));
+    const rotation=Math.atan2(Math.sin(b-a),Math.cos(b-a));
+    const arc=Math.abs(rotation);
     if(Math.hypot(x-290,y-154)>33&&Math.hypot(g.x-290,g.y-154)>33&&arc<2.2)
-      kitchen.work(2,arc/(Math.PI*1.75));
+      kitchen.work(2,arc/(Math.PI*1.75),null,{radius:Math.hypot(x-290,y-154),clockwise:rotation>0});
   }
   g.x=x;g.y=y;
   if(g.stage===p.stage){

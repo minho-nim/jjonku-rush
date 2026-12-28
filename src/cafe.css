@@ -198,3 +198,39 @@ main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
  #panelText .wrap{display:none}
  #panelText p{word-spacing:.1em}
 }
+/* Keep the request and the verdict in the same speech bubble. */
+#cafe .ticket{flex-direction:column;gap:.03em;padding:.1em .47em .16em;line-height:1.04;border-radius:1.05em;min-height:0;flex:none}
+.ticket strong{display:flex;align-items:center;justify-content:center;font-weight:400;gap:.09em}
+#cafe .ticket .cookie{height:1.42em;width:1.45em}
+.ticket small{font-size:.8em;color:#914024}
+#cafe .visitor{height:min(61%,30vw)}
+#cafe .served .ticket{display:flex;font-size:.92em;min-height:2.8em;animation:stamp .22s ease-out}
+.served .ticket strong{font-size:.93em}
+.served .ticket small{margin-top:.15em}
+.animal .adoring,.animal .unsure,[data-mood="love"] .happy,[data-mood="unsure"] .happy{display:none}
+[data-mood="love"] .adoring,[data-mood="unsure"] .unsure{display:block}
+[data-mood="love"] .ticket{background:#ffd9d0}
+[data-mood="smile"] .ticket{background:#e8f9bc}
+[data-mood="unsure"] .ticket{background:#ede5da}
+[data-mood="unsure"] .visitor{animation:none;rotate:-5deg}
+[data-mood="love"] .visitor{animation:chomp .45s ease-out 2}
+#cafe .bowl{width:20%}
+#cafe .dish{width:98%;height:min(69%,14vw)}
+.bowlLabel{font-size:.91em;padding-inline:.4em;translate:0 0}
+#cafe .shipping .ticket{font-size:.84em}
+.shipping #cafe .visitor{height:54%}
+.shipping #cafe .ticket{font-size:.82em}
+.shipping .badge{bottom:33%}
+#steps .missed{background:#f8b48a;color:#64351f}
+@media(max-aspect-ratio:3/4){
+ #cafe .bowlLabel{font-size:.87em}
+ #cafe .ticket{min-width:70%}
+ #cafe .visitor{height:min(58%,31vw)}
+ .shipping #cafe .visitor{height:48%}
+ .shipping #cafe .ticket{font-size:min(4.1vw,2.28dvh)}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #cafe .ticket{font-size:.88em}
+ .shipping #cafe .ticket{font-size:.78em;padding-block:0 .06em}
+ .shipping #cafe .visitor{height:49%}
+}

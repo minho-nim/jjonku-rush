@@ -15,8 +15,8 @@
 @keyframes nudge{to{opacity:.55}}
 #cafe .plate{height:73%;width:96%}
 #cafe .pan .bake{height:60%;top:1%;width:66%;left:17%}
-.pan[data-status="gold"] .tag{background:#ffed61}
-.pan[data-status="gold"] .bake{filter:drop-shadow(0 0 .4em #ffe853)}
+.pan[data-status="grade3"] .tag{background:#ffed61}
+.pan[data-status="grade3"] .bake{filter:drop-shadow(0 0 .4em #ffe853)}
 #cafe .pan:disabled{opacity:.63;cursor:default}
 #cafe .pan:disabled .tag{visibility:hidden}
 #cafe .pan:enabled .bake{animation:stamp .18s ease-out}

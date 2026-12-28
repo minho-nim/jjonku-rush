@@ -97,13 +97,13 @@ function crumbs(el,color,count,spread){
 function delivery(guest,order){
   const {star,jackpot,flavors,gold,special}=order;
   spring($('cash'));
-  sfx(jackpot?'jackpot':star?'star':'sell',kitchen.game.chain);
+  sfx(jackpot?'jackpot':star||order.mood==='love'?'star':order.mood==='unsure'?'pop':'sell',kitchen.game.chain);
   if(calm.matches)return;
   const face=guest.querySelector('.visitor');
   const rect=face.getBoundingClientRect();
   const bite=document.createElement('span');
   bite.className='bite';
-  bite.innerHTML=cookieImage(flavors[0],flavors[1],false);
+  bite.innerHTML=cookieImage(flavors[0],flavors[1],false,kitchen.game.quality);
   face.append(bite);
   motion(bite,[
     {transform:'translateY(55%) scale(.55) rotate(-20deg)'},

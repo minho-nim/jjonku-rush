@@ -5,10 +5,10 @@ const line=(d,c,w=4,f='none')=>`<path d="${d}" fill="${f}" stroke="${c}" stroke-
 // The serving counter uses separate little illustrations so each pan and guest
 // can change expression or temperature independently.
 const picture=(box,content,cls='')=>`<svg aria-hidden="true" class="${cls}" viewBox="${box}" stroke-linecap="round" stroke-linejoin="round">${content}</svg>`;
-const cafeColors=['#985033','#fa8e9f','#9fbe46','#bb643e','#372a29'];
-const cafeShade=['#65301d','#c45267','#648125','#7e3d24','#211416'];
-const cafeLight=['#e79959','#ffe0cb','#e2f889','#ffc178','#817472'];
-function cookieImage(f=3,second=-1,expression=true){
+const cafeColors=['#985033','#fa8e9f','#9fbe46','#f6bf51','#514959','#bb643e'];
+const cafeShade=['#65301d','#c45267','#648125','#bb732d','#29212d','#7e3d24'];
+const cafeLight=['#e79959','#ffe0cb','#e2f889','#fff1a7','#e2d7ce','#ffc178'];
+function cookieImage(f=5,second=-1,expression=true,quality=null){
   const c=cafeColors[f],dark=cafeShade[f];
   let art=ellipse(50,53,44,38,dark,rim,4)+ellipse(50,48,42,34,c);
   if(second>=0){
@@ -20,7 +20,13 @@ function cookieImage(f=3,second=-1,expression=true){
     art+=ellipse(x,y,2.2,1.8,j%3?cafeShade[x>50&&second>=0?second:f]:cafeLight[f]);
   }
   art+=line('M22 37Q26 29 36 26M43 24h1',cafeLight[f],4);
+  if(quality){
+    if(!quality[0]&&f===5)art+=ellipse(50,48,42,34,'#ffe2a54d');
+    if(!quality[1])art+=line('M17 36L27 41L23 47L30 50M69 72L65 66L72 60','#732f20',3);
+    if(quality.every(Boolean))art+=line('M74 17L76 25L84 28L76 30L74 38L71 30L63 28L71 25Z','#b87524',1.6,'#ffffc3');
+  }
   if(expression)art+=ellipse(34,49,4,5,rim)+ellipse(66,49,4,5,rim)+ellipse(24,58,7,4,'#ff997f')+ellipse(76,58,7,4,'#ff997f')+line('M44 54q6 8 12 0',rim,3);
+  if(quality&&!quality[2])art=group('transform="translate(4 20) rotate(-9 50 50) scale(.96 .74)"',art);
   return picture('0 0 100 100',art,'cookie');
 }
 function guestImage(animal){
@@ -49,6 +55,12 @@ function guestImage(animal){
   face+=group('class="glad"',line('M79 97Q90 103 101 97Q90 125 79 97Z',rim,3.4,'#ff816d'))+
     group('class="sad"',line('M80 106Q90 93 100 106M49 68l15 6m67 -6 -15 6',rim,4))+
     group('class="happy"',line('M51 87q10 -18 20 0M109 87q10 -18 20 0M79 98Q90 124 101 98',rim,4));
+  for(const x of [61,119]){
+    face+=group('class="adoring" transform="translate('+x+' 86)"',line('M0 13Q-21 0 -12 -10Q-6 -16 0 -7Q6 -16 12 -10Q21 0 0 13Z','#853121',2.6,'#ff6472')+ellipse(-7,-6,2,2,'#fff'));
+    face+=group('class="unsure"',line('M'+(x-8)+' 87h16M'+(x-6)+' 75l9 -3',rim,3.7));
+  }
+  face+=group('class="adoring"',line('M77 99Q90 104 103 99Q90 129 77 99Z',rim,3.4,'#ff7963'))+
+    group('class="unsure"',line('M79 106q5 -5 11 0t11 0',rim,3.7)+line('M140 69q-13 17 0 18q11 -2 0 -18','#357794',2,'#93e0ff'));
   if(animal===4)face+=e(90,103,19,13,'#f4868b')+ellipse(84,103,2.5,5,rim)+ellipse(96,103,2.5,5,rim);
   face+=e(42,136,17,12,c)+e(138,136,17,12,c);
   return picture('0 0 180 154',face,'animal');
