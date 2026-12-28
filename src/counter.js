@@ -9,16 +9,14 @@ function makeCounter(random=Math.random){
     roast:null,quality:[false,false,false], perfectBatches:0, pleased:0, tips:0,
     fire:beginBatch(), pot:beginBatch(1), board:beginBatch(2), tray:[null,null,null], batches:0,
     get prep(){
-      if(this.fire.hot)return this.fire;
+      if(this.board.progress)return this.board;
+      if(this.fire.hot||this.fire.resting&&this.canAdd)return this.fire;
       if(!this.board.shell)return this.pot;
       return this.board.portions.length?this.board:this.fire;
     },
-    get canMelt(){return !this.fever&&!this.board.shell&&!this.tray.every(Boolean)},
-    get canCook(){
-      const board=this.board;
-      return !this.fever&&!board.progress&&
-        this.tray.filter(Boolean).length+board.portions.length<3;
-    },
+    get canPrep(){return !this.ended&&!this.fever},
+    get canAdd(){return !this.board.progress&&this.board.portions.length<3},
+    get canPlate(){return this.board.ready&&this.tray.filter(v=>!v).length>=this.board.portions.length},
     guests:[], hand:null, specials:0, box:null, boxes:0
   };
   const events=[];
@@ -51,7 +49,7 @@ function makeCounter(random=Math.random){
   }
   function beginBatch(stage=0){
     return {stage,progress:0,elapsed:0,
-      portions:[],shell:false,hot:false,heatMs:0,wide:false,ready:false,turn:[0,0],
+      portions:[],shell:false,loaded:false,hot:false,resting:false,heatMs:0,wide:false,ready:false,turn:[0,0],
       taps:0,onBeat:0,lastTap:0};
   }
   function select(i){
@@ -70,10 +68,14 @@ function makeCounter(random=Math.random){
     if(i>=0)select(i);
     else if(game.fever)readyCookie(game.quality,true,game.roast);
   }
-  // Only the current pan is on the heat. Releasing it away from the dough
-  // leaves it cooking until the player moves it across.
+  // Adding a portion and starting the heat are separate actions.
+  function loadPan(){
+    if(!game.canPrep||game.lock||game.fire.loaded)return;
+    game.started=game.fire.loaded=true;
+    emit('loaded',0);
+  }
   function ignite(){
-    if(game.ended||game.lock||!game.canCook)return;
+    if(!game.canPrep||game.lock||!game.fire.loaded||game.fire.resting)return;
     game.started=game.fire.hot=true;
   }
   function roast(){
@@ -84,14 +86,25 @@ function makeCounter(random=Math.random){
   }
   function finishPan(){
     const p=game.fire,b=game.board;
-    if(!p.hot||game.ended||game.lock||!game.canCook)return;
+    if(!game.canPrep||game.lock||!(p.hot||p.resting))return;
+    if(!game.canAdd){
+      // A drop on a busy board takes the pan off the heat without adding
+      // a portion to a batch already being rolled.
+      if(p.hot){
+        p.hot=false;p.resting=true;
+        emit('rest',0);
+      }
+      return;
+    }
     const result=roast();
-    b.portions.push({roast:result,start:b.portions.length?b.elapsed-p.heatMs:0});
+    if(!b.portions.length)b.elapsed=Math.max(b.elapsed,p.elapsed);
+    b.portions.push({roast:result,start:b.portions.length?b.elapsed-p.elapsed:0});
     game.fire=beginBatch();
     emit('added',1,{roast:result});
   }
   function pour(){
-    if(game.ended||game.lock||!game.canMelt||!game.pot.ready)return;
+    if(!game.canPrep||game.lock||game.board.shell||!game.pot.ready)return;
+    game.board.elapsed=Math.max(game.board.elapsed,game.pot.elapsed);
     game.board.shell=true;
     game.board.chewy=game.pot.chewy;
     game.pot=beginBatch(1);
@@ -119,14 +132,13 @@ function makeCounter(random=Math.random){
     const p=station(stage);
     if(game.ended||game.lock||game.fever||stage!==p.stage||!(amount>0)||p.ready)return;
     if(stage===0){
-      if(!game.canCook)return;
+      if(!p.loaded||p.resting)return;
       ignite();
       if(sample)p.wide ||= sample.min<=180&&sample.max>=400;
       p.progress=Math.min(1,p.progress+amount);
       return;
     }
-    if(stage===2&&(!p.shell||!p.portions.length||game.fire.hot))return;
-    if(stage===1&&!game.canMelt)return;
+    if(stage===2&&(!p.shell||!p.portions.length))return;
     game.started=true;
     if(sample&&sample.radius>=55&&sample.radius<=180)
       p.turn[sample.clockwise?0:1]+=Math.min(amount,1-p.progress);
@@ -148,14 +160,16 @@ function makeCounter(random=Math.random){
     const b=game.board;
     if(stage===undefined){
       if(b.ready){place(game.tray.indexOf(null));return}
-      if(game.fire.hot&&game.fire.taps>=cfg.tapSteps[0]){finishPan();return}
+      if(game.fire.hot&&game.fire.taps>=cfg.tapSteps[0]||game.fire.resting&&game.canAdd){finishPan();return}
       stage=game.prep.stage;
     }
-    if(stage===2&&game.fire.hot){finishPan();return}
-    if((stage===1||stage===2)&&game.pot.ready){pour();return}
-    if(stage===1&&!game.canMelt||stage===2&&!b.shell)return;
+    if(stage===0&&!game.fire.loaded){loadPan();return}
+    if(stage===0&&game.fire.resting){finishPan();return}
+    if(stage===2&&!b.progress&&game.canAdd&&(game.fire.hot||game.fire.resting)){finishPan();return}
+    if((stage===1||stage===2&&!b.shell)&&game.pot.ready){pour();return}
+    if(stage===2&&!b.shell)return;
     const p=station(stage);
-    if(p.stage!==stage||p.ready||(!stage&&!game.canCook)||stage===2&&!p.portions.length)return;
+    if(p.stage!==stage||p.ready||stage===2&&!p.portions.length)return;
     const interval=p.elapsed-p.lastTap;
     p.lastTap=p.elapsed;
     if(!p.taps||interval>=cfg.beatMin&&interval<=cfg.beatMax)p.onBeat++;
@@ -283,12 +297,11 @@ function makeCounter(random=Math.random){
     if(!game.left){end();return}
     updateBox(dt);
     game.lock=Math.max(0,game.lock-dt);
-    if(!game.fever&&(game.fire.hot||game.pot.progress||game.board.shell||game.board.portions.length))
-      game.board.elapsed+=dt;
-    if(game.canMelt)game.pot.elapsed+=dt;
-    if(game.canCook){
+    if(!game.fever){
+      if(game.board.shell||game.board.portions.length)game.board.elapsed+=dt;
+      if(game.pot.progress)game.pot.elapsed+=dt;
+      if(game.fire.loaded)game.fire.elapsed+=dt;
       if(game.fire.hot)game.fire.heatMs+=dt;
-      game.fire.elapsed+=dt;
     }
     const wasFever=game.fever>0;
     game.fever=Math.max(0,game.fever-dt);
@@ -316,5 +329,5 @@ function makeCounter(random=Math.random){
     }
     assignStar();
   }
-  return {game,events,advance,work,tap,ignite,roast,finishPan,pour,place,select,dip,serve,pack,activate};
+  return {game,events,advance,work,tap,loadPan,ignite,roast,finishPan,pour,place,select,dip,serve,pack,activate};
 }

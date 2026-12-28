@@ -74,6 +74,10 @@ function handleEvents(){
     const guest=controls[0][i];
     switch(type){
       case 'end':cafeOver();return;
+      case 'loaded':
+        tipLeft=0;sfx('take');spring(bench);break;
+      case 'rest':
+        hintCafe('불 끄기 완료! 팬에 보관해요',850);sfx('seal');break;
       case 'melt':
         tipLeft=0;sfx('seal');break;
       case 'poured':
@@ -130,7 +134,8 @@ function handleEvents(){
 }
 function tip(g){
   const hand=g.hand;
-  if(!g.fever&&!g.lock&&!dragging&&(g.fire.hot||g.pot.ready||g.board.ready||gestures.size))return prepGuide(g);
+  if(!g.fever&&!g.lock&&!dragging&&(g.fire.hot||gestures.size||g.board.ready&&g.canPlate))return prepGuide(g);
+  if(g.board.ready&&!g.canPlate&&hand&&!hand.flavors.length&&!g.fever)return '손님에게 먼저 건네 접시를 비워요';
   if(!hand)return tipLeft>0&&!g.prep.progress?tipText:prepGuide(g);
   if(g.lock||tipLeft>0)return tipText;
   if(hand.flavors.length){
@@ -142,7 +147,7 @@ function tip(g){
     if(hand.flavors.length===1&&g.guests.some(v=>!v.away&&v.flavors.length===2&&v.flavors.includes(hand.flavors[0])))return '반반 주문은 다른 가루도 한 번 더!';
     return '주문을 보고 가루를 다시 골라요';
   }
-  if(!g.fever&&(g.board.portions.length||g.board.shell||g.pot.progress)&&g.board.portions.length+g.tray.filter(Boolean).length<=3)return prepGuide(g);
+  if(!g.fever&&(g.board.portions.length||g.board.shell||g.pot.progress)&&!g.board.ready)return prepGuide(g);
   if(g.box?.active)return '상자에 담을 맛  ·  '+g.box.flavors.filter(f=>f!==null).map(f=>powderNames[f]).join(' + ');
   if(g.box)return '상자를 누르면 도전! 15초 안에 3개 포장';
   if(g.fever)return g.stars===counterRules.starGoal?'별 완주! 피버가 끝날 때까지 2배예요':'별 손님에게 주세요! 3명을 채우면 +600점';
@@ -184,7 +189,7 @@ function paintPlate(b,g,i){
   const cookie=g.tray[i];
   const selected=!!cookie&&cookie===g.hand;
   b.setAttribute('aria-pressed',String(selected));
-  const open=!cookie&&g.board.ready&&!g.fever;
+  const open=!cookie&&g.canPlate&&!g.fever;
   b.classList.toggle('vacant',open);
   if(!cookie){
     b.disabled=!open;
@@ -386,7 +391,7 @@ function cafeKey(e){
     return;
   }
   if((e.code==='Space'||e.code==='KeyV')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!kitchen.game.fever&&!e.target.matches('#pause,#audio,#full,#box,#boost')){
-    e.preventDefault();if(!e.repeat&&!gestures.size)tapPrep(e.code==='KeyV'?1:e.shiftKey?0:undefined);return;
+    e.preventDefault();if(!e.repeat)tapPrep(e.code==='KeyV'?1:e.shiftKey?0:undefined);return;
   }
   const powder=['KeyA','KeyS','KeyD','KeyG','KeyH'].indexOf(e.code);
   const num=['Digit1','Digit2','Digit3','Digit4','Digit5'].indexOf(e.code);

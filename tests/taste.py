@@ -29,6 +29,7 @@ with sync_playwright() as p:
         circle=[(110*math.cos(i*math.pi/8),110*math.sin(i*math.pi/8)) for i in range(18)]
         drag([(-210,-10),(210,-10)]*3 if grade=='투박' else circle)
         page.click('#board')
+        page.click('#prep')
         cx,cy,unit=station('#bench')
         drag([(-200,0),(200,0),(-200,0)])
         if grade in ('우수','명품'):page.wait_for_selector('#prep[data-roast=crisp]')

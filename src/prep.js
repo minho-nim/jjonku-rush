@@ -13,12 +13,22 @@ function strands(n,rx,ry){
   }
   return paths.map((path,i)=>line(path,'#87451e88',8)+line(path,'var(--s'+i+')',4.4)).join('');
 }
+function kadaifBowl(){
+  return group('id="supply" transform="translate(107 145)"',
+    ellipse(0,83,83,14,'#8f452638')+
+    line('M-92 -8 Q-78 84 0 84 Q78 84 92 -8Z',rim,6,'#85c0b3')+
+    ellipse(0,-8,92,42,'#ffefce',rim,6)+ellipse(0,-8,79,33,'#c38640',rim,4)+
+    group('transform="translate(0 -23)" style="--s0:#ffeead;--s1:#ffc868;--s2:#fff0ca;--s3:#ffda7d"',
+      ellipse(0,1,74,36,'#e5ac4a')+strands(73,65,32))+
+    line('M-23 63L-18 35L0 54L18 35L23 63','#fff7dc',9))+
+    arrow(230,150,0);
+}
 function skillet(){
   let fire='';
   for(let x=144;x<445;x+=32)fire+=line('M'+x+' 247q-21 19 0 34q25 -9 0 -34Z','#ed7531',4,'#ffe65a');
   return picture('0 0 580 320',
-    ellipse(285,274,197,30,'#ab582641')+
-    ellipse(285,254,176,48,'#dc7350',rim,6)+ellipse(285,240,181,43,'#ffad7a',rim,5)+fire+
+    group('id="skillet"',ellipse(285,274,197,30,'#ab582641')+
+    ellipse(285,254,176,48,'#dc7350',rim,6)+ellipse(285,240,181,43,'#ffad7a',rim,5)+group('id="flames"',fire)+
     line('M408 106L532 19Q558 7 569 40Q576 54 554 70L429 141Z',rim,6,'#bb6734')+
     line('M503 56l30 -22','#ffc47d',6)+ellipse(548,40,9,8,'#ffe5b1',rim,4)+
     line('M63 145V176C62 311 496 311 497 176V145Z',rim,6,'#806466')+
@@ -30,7 +40,8 @@ function skillet(){
       line('M-36 -16Q-35 -50 0 -52Q35 -50 36 -16L40 17Q-2 32 -40 17Z',rim,5,'#eda763')+
       line('M-17 -20v21M0 -25v26M17 -20v21','#974925',6))+
     group('id="smoke"',line('M177 102q-32 -28 0 -54t0 -58M275 79q-35 -24 0 -52t0 -51M370 100q-28 -24 0 -54t0 -57','#624943',12))+
-    arrow(53,160,180)+arrow(520,160,0),'prepArt');
+    arrow(53,160,180)+arrow(520,160,0))+
+    group('id="stock"',kadaifBowl()),'prepArt');
 }
 function cuttingBoard(){
   return ellipse(290,281,240,24,'#ad5e373b')+
@@ -128,7 +139,8 @@ function stationLabel(button,text){
 function drawPan(p){
   const pos=activeAt(0);
   const ms=p.heatMs;
-  const result=p.hot?kitchen.roast():'idle';
+  const result=p.hot?kitchen.roast():p.resting?'resting':p.loaded?'loaded':'empty';
+  if(prep.dataset.roast===result&&!p.hot)return;
   const t=Math.min(1,ms/toastScale);
   const color=result==='burnt'?'burnt':ms>=toastMin?'crisp':'soft';
   const x=pos?Math.min(1,Math.max(-1,(pos.x-290)/175)):Math.sin(p.progress*Math.PI*3)*.7;
@@ -141,7 +153,7 @@ function drawPan(p){
   if(prep.dataset.roast!==result){
     prep.dataset.roast=result;
     if(pos?.ghost&&!pos.ghost.hidden&&p.hot)drawIngredient(pos);
-    stationLabel(prep,!p.hot?'카다이프 볶기':result==='crisp'?'지금 옮겨요!':roastName[result]);
+    stationLabel(prep,({empty:'카다이프 넣기',loaded:'좌우로 볶기',resting:'불 끔 · 속 1알',crisp:'지금 옮겨요!'})[result]||roastName[result]);
     if(result==='crisp')sfx('ready');
     if(result==='burnt')sfx('burn');
   }
@@ -166,7 +178,7 @@ function drawCircle(p){
 }
 function renderStations(g){
   const p=g.board,n=p.portions.length;
-  const key=[p.shell,p.ready,...p.portions.map(v=>v.roast)].join('-');
+  const key=[p.shell,p.ready,g.canPlate,...p.portions.map(v=>v.roast)].join('-');
   const fresh=board.dataset.key!==key;
   if(fresh){
     board.dataset.key=key;
@@ -174,19 +186,16 @@ function renderStations(g){
     board.classList.toggle('rolling',p.shell&&n&&!p.ready);
     mat.innerHTML=doughArt(p);
     board.dataset.count=n;
-    const label=p.ready?'접시로!':p.shell?n?'굴리기':'속 넣기':n?'피 넣기':'도마';
+    const label=p.ready?(g.canPlate?'접시로!':'접시 부족'):p.shell?n?'굴리기':'속 넣기':n?'피 넣기':'도마';
     stationLabel(board,label);
     board.setAttribute('aria-label',n?label+' · '+n+'알':label);
   }
-  prep.disabled=!g.canCook;
-  pot.disabled=!g.canMelt;
-  board.disabled=!!g.fever||n+g.tray.filter(Boolean).length>3||g.tray.every(Boolean);
-  if(g.fire.hot||prep.dataset.roast!=='idle')drawPan(g.fire);
+  prep.disabled=pot.disabled=board.disabled=!g.canPrep;
+  drawPan(g.fire);
   if(pot.dataset.progress!==String(g.pot.progress)||fresh){
     pot.dataset.progress=g.pot.progress;
     pot.classList.toggle('melted',g.pot.ready);
-    pot.classList.toggle('empty',p.shell);
-    stationLabel(pot,p.shell?'피 옮김':g.pot.ready?'피를 도마로!':'마시멜로 녹이기');
+    stationLabel(pot,g.pot.ready?(p.shell?'다음 피 완성':'피를 도마로!'):p.shell?'다음 피 녹이기':'마시멜로 녹이기');
     drawCircle(g.pot);
   }
   if(fresh||board.dataset.progress!==String(p.progress)){
@@ -197,17 +206,22 @@ function renderStations(g){
 function prepGuide(g){
   const p=g.board;
   if(g.fire.hot){
+    if(!g.canAdd)return '도마로 끌어 불을 끄고 팬에 보관해요';
     const r=kitchen.roast();
     if(r==='burnt')return '탔어요! 도마에 옮겨 다음 알을 준비해요';
     if(r==='crisp')return '바삭해요! 팬에서 도마로 끌어 주세요';
     return '팬을 넓게 저어 노릇해지면 도마로!';
   }
-  if(g.pot.ready)return '녹인 피를 위쪽 도마로 끌어 주세요';
-  if(!p.shell)return p.portions.length?'냄비를 저어 녹인 피를 도마로 옮겨요':
-    g.pot.progress?'냄비에 원을 그려 피를 녹여요':'팬은 좌우로, 냄비는 빙글! 양손도 돼요';
-  if(p.ready)return '다 굴렸어요! 빈 접시로 끌어 놓아요';
-  if(!p.portions.length)return '팬을 저어 노릇해지면 도마로 옮겨요';
-  return g.canCook?'더 볶거나 도마에 원을 그려요':p.portions.length+'알을 함께! 도마에 원을 그려요';
+  if(p.ready)return g.canPlate?'다 굴렸어요! 빈 접시로 끌어 놓아요':'손님에게 먼저 건네 접시를 비워요';
+  if(g.fire.resting&&g.canAdd)return '팬에 둔 속을 도마로 옮겨요';
+  if(!p.shell&&g.pot.ready)return '녹인 피를 위쪽 도마로 끌어 주세요';
+  if(p.shell&&p.portions.length){
+    if(p.progress||!g.canAdd)return p.portions.length+'알을 함께! 도마에 원을 그려요';
+    if(!g.fire.loaded)return '도마에 원을 그리거나 한 알 더 볶아요';
+  }
+  if(g.fire.loaded&&!g.fire.resting)return '팬을 좌우로 넓게 저어 볶아요';
+  if(!p.shell&&(p.portions.length||g.pot.progress))return '냄비를 저어 녹인 피를 도마로 옮겨요';
+  return '왼쪽 그릇을 눌러 카다이프를 넣어요';
 }
 function point(e,stage){
   const box=surfaces[stage].firstElementChild.getBoundingClientRect();
@@ -215,7 +229,7 @@ function point(e,stage){
   return {x:290+(e.clientX-box.left-box.width/2)/scale,y:160+(e.clientY-box.top-box.height/2)/scale};
 }
 function tapPrep(stage){
-  if(state.view!=='cafe'||state.paused||dragging||gestures.size)return;
+  if(state.view!=='cafe'||state.paused||dragging||gestures.size&&(stage===undefined||activeAt(stage)))return;
   kitchen.tap(stage);sfx('take');handleEvents();
 }
 function receiving(){
@@ -239,19 +253,20 @@ function inside(btn,e){
 }
 function startPrep(e){
   if(e.button!==0||dragging||state.paused||this.disabled||kitchen.game.lock||gestures.has(this))return;
-  // Don't let a tap on the drop target take an ingredient out of the other hand.
-  if(this===board?gestures.size:gestures.has(board))return;
   const {fire,pot:dough,board:batch}=kitchen.game;
   const p=this===prep?fire:this===pot?dough:batch;
   const {x,y}=point(e,p.stage);
-  gestures.set(this,{id:e.pointerId,task:p,stage:p.stage,x,y,min:x,max:x,moved:false,
+  gestures.set(this,{id:e.pointerId,loading:this===prep&&!fire.loaded,task:p,stage:p.stage,x,y,min:x,max:x,moved:false,
     startX:e.clientX,startY:e.clientY,mark:Math.floor(p.progress*4)});
   tipLeft=0;
-  if(this===prep){kitchen.ignite();sfx('cook')}
+  if(this===prep&&fire.loaded&&!fire.resting){kitchen.ignite();sfx('cook')}
   this.setPointerCapture(e.pointerId);
 }
 function drawIngredient(g){
-  if(g.stage===0){
+  if(g.loading){
+    g.ghost.innerHTML=picture('-90 -72 180 144',group('style="--s0:#ffdf72;--s1:#ffcc74;--s2:#fff4c7;--s3:#ffda7d"',
+      ellipse(0,0,68,37,'#eab651',rim,4)+strands(72,63,35)),'cookie');
+  }else if(g.stage===0){
     g.ghost.innerHTML=picture('-85 -64 170 128',filling(kitchen.roast()),'cookie');
   }else if(g.stage===1){
     g.ghost.innerHTML=picture('-90 -67 180 134',ellipse(0,3,82,57,'#853e25',rim,5)+
@@ -272,6 +287,7 @@ function transfer(e,g){
   }
   g.ghost.hidden=false;
   g.ghost.style.transform='translate3d('+e.clientX+'px,'+e.clientY+'px,0) translate(-50%,-80%)';
+  if(g.loading)return;
   if(g.stage!==2){
     g.over=inside(board,e);
     receiving();
@@ -284,6 +300,10 @@ function movePrep(e){
   const {x,y}=point(e,g.stage);
   if(!g.moved&&Math.hypot(e.clientX-g.startX,e.clientY-g.startY)<(e.pointerType==='touch'?6:3))return;
   g.moved=true;
+  if(g.loading){
+    transfer(e,g);
+    return;
+  }
   if(g.stage===0){
     if(inside(prep,e)){
       g.min=Math.min(g.min,x);g.max=Math.max(g.max,x);
@@ -297,7 +317,7 @@ function movePrep(e){
       g.ghost.hidden=true;g.over=false;receiving();
       if(g.stage===2)controls[2].forEach(b=>b.classList.remove('receiving'));
     }
-  }else if(p.stage===1||p.shell&&p.portions.length&&!kitchen.game.fire.hot){
+  }else if(p.stage===1||p.shell&&p.portions.length){
     const a=Math.atan2(g.y-150,g.x-290),b=Math.atan2(y-150,x-290);
     const rotation=Math.atan2(Math.sin(b-a),Math.cos(b-a));
     const arc=Math.abs(rotation),radius=Math.hypot(x-290,y-150);
@@ -319,12 +339,18 @@ for(const station of stations){
     if(g?.id!==e.pointerId)return;
     movePrep(e);
     cancelPrep(station);
-    if(g.stage===0&&inside(board,e))kitchen.finishPan();
+    if(g.loading){
+      if(inside(prep,e)&&(!g.moved||point(e,0).x>210))kitchen.loadPan();
+    }else if(g.stage===0&&inside(board,e))kitchen.finishPan();
     else if(g.stage===1&&g.task.ready&&inside(board,e))kitchen.pour();
     else if(g.task.ready&&g.stage===2){
       const slot=controls[2].findIndex(b=>inside(b,e));
       if(slot!==-1)kitchen.place(slot);
-    }else if(!g.moved)kitchen.tap(g.stage);
+    }else if(!g.moved){
+      // A board tap must not grab a second finger's pan or pot.
+      if(station!==board||!gestures.size)kitchen.tap(g.stage);
+      else if(g.task.shell&&g.task.portions.length)kitchen.work(2,.25);
+    }
     handleEvents();
   };
   station.onpointercancel=station.onlostpointercapture=e=>{

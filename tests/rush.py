@@ -71,6 +71,7 @@ with sync_playwright() as p:
         circle(pot)
         assert page.is_visible('#pot.melted')
         trace([pot(),board()])
+        hit('#prep')
         trace([pan(-205),pan(205),pan(-205)])
         page.wait_for_selector('#prep[data-roast=crisp]')
         trace([pan(),board()])

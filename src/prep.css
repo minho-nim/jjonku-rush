@@ -40,10 +40,10 @@
 #board[data-count="0"]:after{content:'↑';font-size:1.4em;top:34%}
 #board.receiving #mat{filter:drop-shadow(0 0 .3em #fdde31)}
 #board.receiving .stationTitle{color:#346219}
-#pot.empty #melt{filter:saturate(.65)}
+
 #pot.melted .stationTitle{color:#35611e}
-#pot.empty #melt{opacity:.6}
-#pot.empty .puff,#pot.empty #swirl,#pot.melted .cue{visibility:hidden}
+#pot.melted #swirl{opacity:.85}
+#pot.melted .cue{visibility:hidden}
 #pot .meter i{background:#8cbb36}
 .ingredient{position:fixed;pointer-events:none;top:0;left:0;z-index:6;width:min(12dvh,17vw);filter:drop-shadow(0 6px 3px #692b1e55)}
 .ingredient .cookie{width:100%}
@@ -94,6 +94,15 @@
  border-radius:5px;transform:none!important;translate:-50% 0;background:var(--ink);border:1px solid #fff5ce
 }
 #prep #bench{top:30%;height:68%}
+#stock{display:none}
+#prep[data-roast="empty"] #stock{display:block}
+#prep[data-roast="empty"] #skillet{transform:translate(211px,56px) scale(.65)}
+#prep[data-roast="empty"] #bench{top:16%;height:81%}
+#prep:is([data-roast="empty"],[data-roast="loaded"],[data-roast="resting"]) #flames,
+#prep[data-roast="empty"] :is(#shreds,#spatula,.meter),
+#prep[data-roast="resting"] .meter,
+#prep:is([data-roast="resting"],[data-roast="empty"]) #skillet .cue{visibility:hidden}
+#prep[data-roast="resting"] .stationTitle{color:#35611e}
 #prep[data-roast=crisp] .stationTitle{color:#35611e}
 #prep[data-roast=burnt] .stationTitle{color:#aa2d12}
 #smoke{opacity:0}

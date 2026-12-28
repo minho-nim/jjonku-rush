@@ -40,13 +40,13 @@ with sync_playwright() as p:
         assert page.get_attribute('#audio','aria-pressed')=='false'
         page.keyboard.press('Space')
         check('first','#guide','#stations','#cash')
-        for i in range(15):
-            if w<500:page.tap('#pot' if i<4 else '#board' if i==4 or 9<=i<14 else '#prep' if i<9 else '.pan[data-slot="0"]')
+        for i in range(16):
+            if w<500:page.tap('#pot' if i<4 else '#board' if i==4 or 10<=i<15 else '#prep' if i<10 else '.pan[data-slot="0"]')
             else:page.keyboard.press('Space')
             if i==3:check('melted','#pot.melted')
             if i==4:check('dough','#mat')
-            if i==9:check('filling','#mat .portion')
-            if i==13:check('roll','#board.plating')
+            if i==10:check('filling','#mat .portion')
+            if i==14:check('roll','#board.plating')
         assert page.locator('.pan:enabled').count()==1
         check('serve','.pan:enabled .tag','#cash')
         for key in 'sw':page.keyboard.press(key)

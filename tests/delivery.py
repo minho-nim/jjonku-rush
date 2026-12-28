@@ -32,7 +32,7 @@ with sync_playwright() as p:
             # Vary only the recipe and freeze the clock between simulated customers.
             page.evaluate("""([i,flavors])=>{
               openCafe();
-              for(let n=0;n<15;n++)kitchen.tap();
+              for(let n=0;n<16;n++)kitchen.tap();
               kitchen.game.started=false;
               Object.assign(kitchen.game.guests[i],{id:10,flavors});
               handleEvents();
@@ -77,11 +77,12 @@ with sync_playwright() as p:
         path('#melt',circle)
         hit('#board')
         for i in range(3):
+            hit('#prep')
             path('#bench',sweep)
             page.evaluate('kitchen.advance(600);handleEvents()')
             assert page.is_visible('#prep[data-roast=crisp]')
             hit('#board')
-        assert page.is_disabled('#prep') and page.locator('#mat .portion').count()==3
+        assert page.is_enabled('#prep') and page.locator('#mat .portion').count()==3
         path('#mat',circle)
         assert page.is_visible('#board.plating')
         hit('.pan[data-slot="0"]')
@@ -99,6 +100,7 @@ with sync_playwright() as p:
             if i==2:
                 path('#melt',circle)
                 hit('#board')
+                hit('#prep')
                 path('#bench',sweep)
                 hit('#board')
         assert page.locator('#mat .portion').count()==1
