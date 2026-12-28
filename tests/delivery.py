@@ -32,7 +32,7 @@ with sync_playwright() as p:
             # Vary only the recipe and freeze the clock between simulated customers.
             page.evaluate("""([i,flavors])=>{
               openCafe();
-              for(let n=0;n<10;n++)kitchen.tap();
+              for(let n=0;n<11;n++)kitchen.tap();
               kitchen.game.started=false;
               Object.assign(kitchen.game.guests[i],{id:10,flavors});
               handleEvents();
@@ -73,6 +73,16 @@ with sync_playwright() as p:
         path('#bench',[(-205,0)]+[(205,0),(-205,0)]*3)
         assert page.is_disabled('#prep') and page.locator('#mat .portion').count()==3
         path('#mat',[(0,0),(-190,0),(190,0)])
+        assert page.is_visible('#board.sealing')
+        target=page.locator('#board').bounding_box()
+        point=dict(x=target['x']+target['width']/2,y=target['y']+target['height']/2)
+        if touch:
+            session.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[point]})
+        else:
+            page.mouse.move(**point);page.mouse.down()
+        page.wait_for_timeout(410)
+        if touch:session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+        else:page.mouse.up()
         assert page.get_attribute('#board','data-stage')=='2'
         assert page.locator('#rollBall .portion').count()==3
         path('#mat',[(100*math.cos(i*math.pi/8),100*math.sin(i*math.pi/8)) for i in range(18)])

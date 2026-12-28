@@ -6,7 +6,7 @@ const boost=$('boost');
 const starIcon=picture('0 0 50 50','<path d="M25 3L32 17L47 20L36 31L38 46L25 39L11 46L14 31L3 20L18 17Z" stroke="#713613" stroke-width="3.5" fill="#ffd538"/><path d="M23 17L21 21L15 22" stroke="#fff8cb" stroke-width="3"/>','prize');
 $('starCount').innerHTML=starIcon.repeat(counterRules.starGoal);
 function fireFever(){
-  if(state.view!=='cafe'||state.paused||dragging||boost.disabled)return;
+  if(state.view!=='cafe'||state.paused||dragging||gesture||boost.disabled)return;
   kitchen.activate();handleEvents();
 }
 rushButton(boost,fireFever);
@@ -73,8 +73,16 @@ function handleEvents(){
     const guest=controls[0][i];
     switch(type){
       case 'end':cafeOver();return;
+      case 'wrap':
+        tipLeft=0;sfx('stretch');break;
       case 'step':
-        tipLeft=0;sfx(i===1?'stretch':'roll');break;
+        tipLeft=0;
+        if(i===1)sfx('take');
+        else{
+          sfx(evt.chewy?'seal':'roll');
+          hintCafe((evt.chewy?'쫀득!':evt.thin?'너무 얇아요':'피가 두꺼워요')+' 이제 원을 그려요',950);
+        }
+        break;
       case 'batch':
         sfx('yay');
         tipLeft=0;
@@ -122,6 +130,7 @@ function handleEvents(){
 }
 function tip(g){
   const hand=g.hand;
+  if(g.board?.sealing&&!g.fever&&!g.lock&&!dragging)return prepGuide(g);
   if(!hand)return tipLeft>0&&!g.prep.progress?tipText:prepGuide(g);
   if(g.lock||tipLeft>0)return tipText;
   if(hand.flavors.length){
@@ -279,7 +288,7 @@ function cafeAction(row,i){
 }
 rushButton(boxButton,()=>{if(!dragging)cafeAction(-1)});
 function clearDrag(){
-  gesture=null;
+  cancelPrep();
   boxButton.classList.remove('aim');
   dragging=null;
   $('carry').hidden=true;

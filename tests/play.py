@@ -33,17 +33,19 @@ with sync_playwright() as p:
         page.tap('#help')
         assert page.locator('#version').is_visible() and page.inner_text('#version').endswith(version)
         check('help','#resume')
+        assert page.locator('#panel').evaluate('el=>el.scrollHeight<=el.clientHeight+1'),w
         page.tap('#resume')
         page.tap('#audio')
         page.reload()
         assert page.get_attribute('#audio','aria-pressed')=='false'
         page.keyboard.press('Space')
         check('first','#guide','#stations','#cash')
-        for i in range(10):
+        for i in range(11):
             if w<500:page.tap('#prep' if i<4 else '#board')
             else:page.keyboard.press('Space')
             if i==3:check('stretch','#mat')
-            if i==5:check('round','#mat')
+            if i==5:check('wrap','#board.sealing')
+            if i==6:check('round','#mat')
         assert page.locator('.pan:enabled').count()==1
         check('serve','.pan:enabled .tag','#cash')
         for key in 'sw':page.keyboard.press(key)

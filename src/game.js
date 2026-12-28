@@ -38,15 +38,16 @@ function dialog(mode){
   $('panelHeading').textContent=help?'60초 쫀쿠러쉬':'잠깐 쉬는 중';
   $('panelText').innerHTML=help?`<ol>
   <li>팬 한 번 왕복에 한 알! 최대 세 알.</li>
-  <li>피를 양쪽으로 늘리고 같이 굴려요.</li>
+  <li>피를 양쪽으로 쭉! 두 손가락도 돼요.</li>
+  <li>꾹 눌러 초록에서 떼고 원을 그려요.</li>
   <li>접시를 고르고 가루, 손님 순으로 톡톡!</li>
   <li>반반은 두 맛, 듬뿍은 두 번!</li>
   <li>솜씨당 20점, 취향 적중 +60점!</li>
   <li>4콤보 후 피버! 단체 주문은 15초.</li></ol>
-  <p>탭과 스페이스는 박자를 맞춰요. <br class="wrap">세 명을 놓치면 마감해요.<br>접시 ZXC · 가루 1~5 · 손님 QWE <br class="wrap">상자 R · 피버 F</p>` : '';
+  <p>탭과 스페이스는 박자를 맞춰요. <br class="wrap">세 명을 놓치면 마감해요.<span class="keys"><br>접시 ZXC · 가루 1~5 · 손님 QWE <br class="wrap">상자 R · 피버 F</span></p>` : '';
   $('version').hidden=!help;
 
-  if(help) $('panelText').querySelectorAll('li').forEach((item,i)=>item.insertAdjacentHTML('afterbegin',[stoveImage(),cookieImage(),powderBowl(1),cookieImage(1,2),guestImage(0),cookieImage(2)][i]));
+  if(help) $('panelText').querySelectorAll('li').forEach((item,i)=>item.insertAdjacentHTML('afterbegin',[stoveImage(),cookieImage(),cookieImage(5,-1,false),powderBowl(1),cookieImage(1,2),guestImage(0),cookieImage(2)][i]));
   $('resume').textContent=help?'알겠어요':'계속하기';
   $('quit').hidden=help;
   $('panel').dataset.mode=mode;
@@ -81,7 +82,8 @@ function rushButton(button,action){
 rushButton($('pause'),()=>{sfx();dialog('pause')});
 $('help').onclick=()=>{sfx();dialog('help')};
 $('toMenu').onclick=()=>{sfx();show('menu');$('playCafe').focus()};
-$('playCafe').onclick=$('again').onclick=openCafe;
+rushButton($('playCafe'),openCafe);
+rushButton($('again'),openCafe);
 document.addEventListener('keydown',e=>{
   if($('panel').open)return;
   if(state.view==='cafe'){

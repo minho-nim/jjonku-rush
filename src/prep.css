@@ -53,3 +53,77 @@
  #stations .meter{border-width:1px;bottom:0}
  dialog[data-mode="help"] li{margin-bottom:.3em}
 }
+
+/* Put the pressure gauge above the thumb, next to the changing instruction. */
+#stations .sealing .meter{
+ top:19%;bottom:auto;height:9%;min-height:10px;width:80%;overflow:visible;
+ background:linear-gradient(to right,#fff0bc var(--from),#9fd747 var(--from) var(--to),#ff986e var(--to));
+ box-shadow:0 1px #fff8d6
+}
+#stations .sealing .meter i{
+ position:absolute;left:var(--press);top:-38%;height:176%;width:6px;
+ border-radius:5px;transform:none!important;translate:-50% 0;background:var(--ink);border:1px solid #fff5ce
+}
+#board.sealing #mat{top:30%;height:68%}
+.sealing[data-pressure=good] .stationTitle{color:#2f621c}
+.sealing[data-pressure=late] .stationTitle{color:#a52518}
+#board.sealing .stationTitle{font-size:1em}
+@media (max-width:480px) and (orientation:portrait){
+ #boost:enabled,#box{min-height:44px}
+ .shipping #cafe .ticket{font-size:max(14px,min(4.1vw,2.28dvh))}
+ #cafe .ticket small{font-size:max(12px,.8em)}
+ #cafe .bowlLabel,#cafe .pan .tag,#stations .stationTitle{font-size:max(12px,.82em)}
+ #guide{top:94%;font-size:min(4.2vw,2.6dvh)}
+}
+@media (max-height:580px) and (min-aspect-ratio: 7/5){
+ /* Split the workbench vertically, leaving the full order queue on the left. */
+ #counter{--board:100vw;--font:clamp(14px,4.05dvh,21px)}
+ #counter:before{top:51%}
+ #counter:after{top:92%;border:none}
+ #serviceTop{width:61vw;height:14%;top:.5%;font-size:1.07em}
+ #serviceTop #boost:enabled{height:95%;min-height:44px}
+ #serviceTop #cash.long{font-size:1em}
+ #cafe #guestRow,#cafe #bowlRow,#cafe #panRow{
+   width:59%;left:1%
+ }
+ #cafe #guestRow{top:16%;height:37%}
+ #cafe .visitor{height:60%}
+ #cafe .ticket,#cafe .served .ticket{font-size:1em;padding:.06em .34em}
+ #cafe .ticket small{font-size:max(12px,.82em)}
+ #box{top:15.5%;left:30.5%;width:54%;height:12%;min-height:44px;font-size:min(2.45vw,4dvh)}
+ .shipping #cafe #guestRow{top:29%;height:24%}
+ .shipping #cafe .visitor{height:42%}
+ .shipping #cafe .ticket{font-size:.95em;padding-block:0;border-width:1.5px}
+ .shipping #cafe .ticket .cookie{height:1.14em;width:1.2em}
+ .shipping .patience{height:6%;margin-top:0}
+ #cafe #bowlRow{top:53.5%;height:17%}
+ #cafe #panRow{top:71%;height:20%}
+ #cafe .bowlLabel,#cafe .pan .tag{font-size:max(12px,.84em)}
+ #cafe #stations{
+   left:61%;width:38%;top:17%;height:75%;flex-direction:column;
+   border:2px solid #994f27;border-radius:1em;overflow:hidden;
+   background-color:#fff0cf;background-image:linear-gradient(#f8826b44 50%,transparent 50%),linear-gradient(90deg,#f8826b44 50%,transparent 50%);
+   background-size:7dvh 7dvh
+ }
+ #cafe #stations button{width:100%;height:50%}
+ #stations:after{top:50%;left:5%;width:90%;height:0;border-left:0;border-top:2px dashed #a5573566}
+ #stations .stationTitle{font-size:.95em;top:1%}
+ #stations .meter{bottom:3%;height:5%}
+ #stations .sealing .meter{top:20%}
+ #bench,#mat{top:17%;height:72%}
+ #guide{top:93%;font-size:1em}
+}
+@media(max-height:355px) and (min-aspect-ratio:7/5){
+ #box{top:17.7%}
+ #cafe #stations{top:18%;height:74%}
+ #stations .sealing .meter{top:22%}
+ .shipping #cafe #guestRow{top:32%;height:21%}
+}
+@media(pointer:coarse){
+ #panelText .keys{display:none}
+}
+@media(max-height:355px) and (orientation:landscape){
+ dialog[data-mode="help"] li svg{width:1.6em}
+ dialog[data-mode="help"] ol{margin:.25em 0}
+ dialog[data-mode="help"] p{margin-top:2px;padding-top:3px}
+}

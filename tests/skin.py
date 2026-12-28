@@ -1,0 +1,89 @@
+"""Touch-only stretch, interruption, pressure and customer feedback at phone sizes."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import math,sys
+
+out=Path('artifacts/skin')
+out.mkdir(exist_ok=True,parents=True)
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    for w,h in [(320,568),(400,844),(568,320),(844,390)]:
+        p=browser.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True)
+        p.set_default_timeout(4500)
+        errors=[]
+        p.on('pageerror',lambda e:errors.append(str(e)))
+        p.on('console',lambda e:errors.append(e.text) if e.type=='error' else None)
+        p.goto(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:3000/')
+        p.evaluate('document.fonts.ready')
+        p.tap('#playCafe')
+        c=p.context.new_cdp_session(p)
+        def coords(selector):
+            r=p.locator(selector).bounding_box()
+            u=min(r['width']/580,r['height']/320)
+            return lambda x,y=0:dict(x=r['x']+r['width']/2+x*u,y=r['y']+r['height']/2+y*u)
+        def touch(event,*points):
+            c.send('Input.dispatchTouchEvent',dict(type='touch'+event,
+                touchPoints=[dict(id=i+1,**pt) for i,pt in enumerate(points)]))
+        def shot(name):
+            p.screenshot(path=out/f'{w}-{name}.png')
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            assert not errors,errors
+        pan=coords('#bench')
+        touch('Start',pan(-205))
+        for _ in range(3):
+            touch('Move',pan(205))
+            touch('Move',pan(-205))
+        touch('End')
+        assert p.locator('#mat .portion').count()==3
+        mat=coords('#mat')
+        touch('Start',mat(-60),mat(60))
+        for x in [90,120,166]:touch('Move',mat(-x),mat(x))
+        touch('End')
+        assert p.is_visible('#board.sealing')
+        shot('wrap')
+        touch('Start',mat(0))
+        p.wait_for_timeout(150)
+        touch('Cancel')
+        assert p.is_visible('#board.sealing')
+        assert p.inner_text('#board .stationTitle')=='꾹 눌러 감싸기'
+        touch('Start',mat(0))
+        p.wait_for_timeout(345)
+        assert p.get_attribute('#board','data-pressure')=='good'
+        shot('green')
+        touch('End')
+        assert p.get_attribute('#board','data-stage')=='2'
+        assert '쫀득' in p.inner_text('#guide')
+        touch('Start',mat(100))
+        for i in range(1,18):
+            a=math.pi*i/8
+            touch('Move',mat(100*math.cos(a),100*math.sin(a)))
+        touch('End')
+        assert p.locator('.pan .tag').all_text_contents()==['명품']*3,p.inner_text('#panRow')
+        for idx in range(3):
+            p.locator('.pan').nth(idx).tap()
+            p.locator('.bowl').nth(idx).tap()
+        shot('tray')
+        p.locator('.pan').nth(1).tap()
+        p.locator('.guest').nth(1).tap()
+        assert p.locator('.guest').nth(1).get_attribute('data-mood')=='love'
+        assert p.locator('.pan:enabled .tag').all_text_contents()==['코코아','말차']
+        p.evaluate("""()=>{
+          const g=kitchen.game;
+          g.heat=4;g.box={flavors:[1,1,3],active:false,time:4000};
+          g.score=156789;g.guests[0].flavors=[3,4];g.guests[0].id=123;
+          renderCafe();
+        }""")
+        shot('busy')
+        for q in ['#pause','#audio','#box','#boost','.pan','.guest','.bowl','#prep','#board']:
+            r=p.locator(q).first.bounding_box()
+            assert min(r['width'],r['height'])>=43.9,(w,q,r)
+            assert p.locator(q).first.evaluate("""el=>{
+                const b=el.getBoundingClientRect();
+                return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+            }"""),(w,q)
+        p.tap('#box')
+        assert p.is_visible('#box.accepted')
+        assert not errors,errors
+        print(w,'OK: pinch, cancel, seal, 3 on tray, serve, hit areas',flush=True)
+        p.close()
+    browser.close()

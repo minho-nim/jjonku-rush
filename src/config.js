@@ -10,6 +10,7 @@ const counterRules={
   duration:60000, hearts:3,
   offers:[14000,37000], jitter:3000, decide:4000, pack:15000, boxPoints:900,
   skillPoints:20, preferenceTip:60, beatMin:140, beatMax:650,
+  sealMin:280, sealMax:710, sealDuration:1000,
   batchBonusTime:5000, tapSteps:[4,2,4],
   // Stagger the opening deadlines so a slow first sale doesn't empty all seats.
   patience:21000, stagger:3300, latePatience:15000, refill:1150,

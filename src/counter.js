@@ -54,10 +54,10 @@ function makeCounter(random=Math.random){
     game.hand=game.tray[i];
     game.quality=game.hand.quality;
   }
-  function readyCookie(quality,gold){
+  function readyCookie(quality,gold,thin=false){
     const i=game.tray.indexOf(null);
     if(i<0)return;
-    game.tray[i]={flavors:[],gold,extra:false,quality};
+    game.tray[i]={flavors:[],gold,extra:false,quality,thin};
     if(!game.hand)select(i);
   }
   function refill(){
@@ -78,6 +78,7 @@ function makeCounter(random=Math.random){
   function work(stage,amount,side,sample){
     const p=stage===0?game.fire:game.board;
     if(!p||game.ended||game.lock||game.fever||stage!==p.stage||!(amount>0))return;
+    if(p.sealing)return;
     if(stage===2&&p.portions.length>game.tray.filter(v=>!v).length)return;
     if(stage===0&&!game.canCook)return;
     game.started=true;
@@ -104,24 +105,40 @@ function makeCounter(random=Math.random){
       game.fire=beginBatch();
       emit('step',1);
     }else if(stage===1){
-      p.chewy=skill;
-      p.stage=2;p.taps=p.onBeat=p.progress=0;
-      emit('step',2);
+      p.stretched=skill;
+      p.sealing=true;
+      emit('wrap',1);
     }else{
       for(const portion of p.portions){
         const quality=[portion.crisp,p.chewy,skill];
         if(quality.every(Boolean))game.perfectBatches++;
-        readyCookie(quality,p.elapsed-portion.start<=cfg.batchBonusTime);
+        readyCookie(quality,p.elapsed-portion.start<=cfg.batchBonusTime,p.thin);
       }
       game.batches++;
       game.board=null;
       emit('batch',-1);
     }
   }
+  // A cancelled press leaves the filling open. Only a release commits the seal.
+  function seal(duration,beat=false){
+    const p=game.board;
+    if(!p?.sealing||game.ended||game.lock||game.fever)return;
+    const timed=duration>=cfg.sealMin&&duration<=cfg.sealMax;
+    p.chewy=p.stretched&&(timed||beat);
+    p.thin=!beat&&duration>cfg.sealMax;
+    p.sealing=false;
+    p.stage=2;p.taps=p.onBeat=p.progress=0;
+    emit('step',2,{chewy:p.chewy,thin:p.thin});
+  }
   function tap(stage=game.prep.stage){
     const p=stage===0?game.fire:game.board;
     if(!p||p.stage!==stage||game.ended||game.lock||game.fever||(!stage&&!game.canCook))return;
     const interval=p.elapsed-p.lastTap;
+    if(p.sealing){
+      const beat=p.taps===2&&p.onBeat===2&&interval>=cfg.beatMin&&interval<=cfg.beatMax;
+      seal(0,beat);
+      return;
+    }
     p.lastTap=p.elapsed;
     if(!p.taps||(interval>=cfg.beatMin&&interval<=cfg.beatMax))p.onBeat++;
     p.taps++;
@@ -223,7 +240,8 @@ function makeCounter(random=Math.random){
     const match=wish.skill===undefined?h.extra===wish.extra:game.quality[wish.skill];
     const grade=game.quality.filter(Boolean).length;
     const mood=match?['unsure','content','smile','love'][grade]:'unsure';
-    const comment=match?['조금 아쉬워',wish.okay,wish.praise,wish.best][grade]:wish.miss;
+    const miss=h.thin&&wish.skill===1?'피가 얇아요…':wish.miss;
+    const comment=match?['조금 아쉬워',wish.okay,wish.praise,wish.best][grade]:miss;
     const tip=match?cfg.preferenceTip:0;
     if(match)game.tips++;
     if(mood==='love')game.pleased++;
@@ -277,5 +295,5 @@ function makeCounter(random=Math.random){
     }
     assignStar();
   }
-  return {game,events,advance,work,tap,select,dip,serve,pack,activate};
+  return {game,events,advance,work,tap,seal,select,dip,serve,pack,activate};
 }

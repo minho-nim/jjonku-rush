@@ -34,6 +34,8 @@ with sync_playwright() as p:
         unit=min(box['width']/580,box['height']/320)
         for side in [-1,1]:
             drag([(0,0),(75*side,0)]*2 if grade=='투박' else [(0,0),(155*side,0)])
+        page.mouse.move(cx,cy);page.mouse.down()
+        page.wait_for_timeout(420);page.mouse.up()
         r=110 if grade=='명품' else 48
         drag([(r*math.cos(i*math.pi/8),r*math.sin(i*math.pi/8)) for i in range(18)])
         assert page.locator('.pan:enabled .tag').all_text_contents()==[grade]

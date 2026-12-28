@@ -71,6 +71,16 @@ with sync_playwright() as p:
         trace([(x,y),(x-190*unit,y)])
         if first:shot('pulled')
         trace([(x,y),(x+190*unit,y)])
+        assert page.is_visible('#board.sealing')
+        target=page.locator('#board').bounding_box()
+        point=dict(x=target['x']+target['width']/2,y=target['y']+target['height']/2)
+        if mobile:
+            session.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[point]})
+        else:
+            page.mouse.move(**point);page.mouse.down()
+        page.wait_for_timeout(410)
+        if mobile:session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+        else:page.mouse.up()
         assert page.get_attribute('#board','data-stage')=='2'
         trace([(x+100*unit*math.cos(i*math.pi/8),y+100*unit*math.sin(i*math.pi/8)) for i in range(18)],1)
         assert page.locator('.pan:enabled').count()==1,page.inner_text('#guide')
@@ -195,6 +205,7 @@ with sync_playwright() as p:
     print(width,page.inner_text('#result'),flush=True)
     assert '명품 ' in page.inner_text('#receipt') and '하트 눈 ' in page.inner_text('#receipt')
     hit('#again')
+    page.wait_for_selector('#counter:visible')
     assert cash()==0 and page.inner_text('#seconds')=='60초'
     hit('#pause');hit('#quit')
     page.wait_for_selector('#playCafe:visible')
