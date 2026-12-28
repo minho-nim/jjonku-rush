@@ -31,7 +31,7 @@ python3 build.py
 python3 -m http.server 3000 --directory docs
 ```
 
-원본은 `src/`, 기획서는 `design/`에 있습니다. `version.json`에서 버전을 정한 뒤 빌드하고 `docs/`까지 함께 커밋하세요. GitHub Pages는 main 브랜치의 /docs에서 제공합니다. 게임 파일인 `docs/index.html`에는 그림과 글꼴이 포함되어 있습니다.
+원본은 `src/`, 기획서는 `design/`에 있습니다. `version.json`에서 버전을 정한 뒤 빌드하고 `docs/`까지 함께 커밋하세요. GitHub Actions가 main 브랜치의 `docs/` 폴더를 GitHub Pages에 자동으로 배포합니다. 게임 파일인 `docs/index.html`에는 그림과 글꼴이 포함되어 있습니다.
 
 ## 시험
 
