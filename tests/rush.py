@@ -65,6 +65,7 @@ with sync_playwright() as p:
         unit=min(box['width']/580,box['height']/320)
         return lambda dx=0,dy=0:(x+unit*dx,y+unit*dy)
     def batch():
+        hit('#pot')
         pot,board,pan=map(station,['#melt','#mat','#bench'])
         def circle(at):
             trace([at(100*math.cos(i*math.pi/8),100*math.sin(i*math.pi/8)) for i in range(18)],1)
@@ -75,6 +76,7 @@ with sync_playwright() as p:
         trace([pan(-205),pan(205),pan(-205)])
         page.wait_for_selector('#prep[data-roast=crisp]')
         trace([pan(),board()])
+        hit('#spread')
         circle(board)
         assert page.is_visible('#board.plating')
         trace([board(),center('pan',0)])

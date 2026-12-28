@@ -15,6 +15,7 @@ function makeCounter(random=Math.random){
       return this.board.portions.length?this.board:this.fire;
     },
     get canPrep(){return !this.ended&&!this.fever},
+    get needsSpread(){return this.board.portions.some(v=>!v.spread)},
     get canAdd(){return !this.board.progress&&this.board.portions.length<3},
     get canPlate(){return this.board.ready&&this.tray.filter(v=>!v).length>=this.board.portions.length},
     guests:[], hand:null, specials:0, box:null, boxes:0
@@ -74,6 +75,16 @@ function makeCounter(random=Math.random){
     game.started=game.fire.loaded=true;
     emit('loaded',0);
   }
+  function loadPot(){
+    if(!game.canPrep||game.lock||game.pot.loaded)return;
+    game.started=game.pot.loaded=true;
+    emit('loaded',1);
+  }
+  function addSpread(){
+    if(!game.canPrep||game.lock||game.board.progress||!game.needsSpread)return;
+    for(const v of game.board.portions)v.spread=true;
+    emit('spread',2);
+  }
   function ignite(){
     if(!game.canPrep||game.lock||!game.fire.loaded||game.fire.resting)return;
     game.started=game.fire.hot=true;
@@ -98,7 +109,7 @@ function makeCounter(random=Math.random){
     }
     const result=roast();
     if(!b.portions.length)b.elapsed=Math.max(b.elapsed,p.elapsed);
-    b.portions.push({roast:result,start:b.portions.length?b.elapsed-p.elapsed:0});
+    b.portions.push({roast:result,spread:false,start:b.portions.length?b.elapsed-p.elapsed:0});
     game.fire=beginBatch();
     emit('added',1,{roast:result});
   }
@@ -138,7 +149,8 @@ function makeCounter(random=Math.random){
       p.progress=Math.min(1,p.progress+amount);
       return;
     }
-    if(stage===2&&(!p.shell||!p.portions.length))return;
+    if(stage===1&&!p.loaded)return;
+    if(stage===2&&(!p.shell||!p.portions.length||game.needsSpread))return;
     game.started=true;
     if(sample&&sample.radius>=55&&sample.radius<=180)
       p.turn[sample.clockwise?0:1]+=Math.min(amount,1-p.progress);
@@ -162,12 +174,15 @@ function makeCounter(random=Math.random){
       if(b.ready){place(game.tray.indexOf(null));return}
       if(game.fire.hot&&game.fire.taps>=cfg.tapSteps[0]||game.fire.resting&&game.canAdd){finishPan();return}
       stage=game.prep.stage;
+      if(stage===2&&game.needsSpread){addSpread();return}
     }
+    if(stage===3){addSpread();return}
+    if(stage===1&&!game.pot.loaded){loadPot();return}
     if(stage===0&&!game.fire.loaded){loadPan();return}
     if(stage===0&&game.fire.resting){finishPan();return}
     if(stage===2&&!b.progress&&game.canAdd&&(game.fire.hot||game.fire.resting)){finishPan();return}
     if((stage===1||stage===2&&!b.shell)&&game.pot.ready){pour();return}
-    if(stage===2&&!b.shell)return;
+    if(stage===2&&(!b.shell||game.needsSpread))return;
     const p=station(stage);
     if(p.stage!==stage||p.ready||stage===2&&!p.portions.length)return;
     const interval=p.elapsed-p.lastTap;
@@ -299,7 +314,7 @@ function makeCounter(random=Math.random){
     game.lock=Math.max(0,game.lock-dt);
     if(!game.fever){
       if(game.board.shell||game.board.portions.length)game.board.elapsed+=dt;
-      if(game.pot.progress)game.pot.elapsed+=dt;
+      if(game.pot.loaded)game.pot.elapsed+=dt;
       if(game.fire.loaded)game.fire.elapsed+=dt;
       if(game.fire.hot)game.fire.heatMs+=dt;
     }
@@ -329,5 +344,5 @@ function makeCounter(random=Math.random){
     }
     assignStar();
   }
-  return {game,events,advance,work,tap,loadPan,ignite,roast,finishPan,pour,place,select,dip,serve,pack,activate};
+  return {game,events,advance,work,tap,loadPan,loadPot,addSpread,ignite,roast,finishPan,pour,place,select,dip,serve,pack,activate};
 }

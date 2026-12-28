@@ -45,6 +45,11 @@ with sync_playwright() as pw:
         assert p.is_enabled('#prep') and p.is_enabled('#pot')
         assert mat(0)['y'] < min(pan(0)['y'],pot(0)['y'])
         shot('pot')
+        move(pot(-180),mat(0))
+        assert p.is_visible('#mallowSupply')
+        move(pot(-180),pot(100))
+        assert not p.is_visible('#pot.unloaded')
+        pot=coords('#melt')
         move(pan(-180),mat(0))
         assert p.is_visible('#stock') and p.locator('#mat .portion').count()==0
         move(pan(-180),pan(100))
@@ -64,11 +69,20 @@ with sync_playwright() as pw:
         touch('Move',mat(-100),mat(100))
         assert p.locator('.ingredient').count()==2
         touch('End')
+        assert not p.is_visible('#board.rolling')
+        circle(mat)
+        assert p.evaluate('!kitchen.game.board.progress')
+        spread=coords('#spread')
+        move(spread(0),plate(0))
+        assert p.is_enabled('#spread')
+        move(spread(0),mat(0))
+        assert p.locator('#mat .pistachio').count()==1
+        shot('spread')
         assert p.is_visible('#board.rolling') and p.is_enabled('#pot')
         assert p.locator('#mat .portion').count()==1
         assert p.locator('.ingredient').count()==0
         # All three stations respond to separate fingers in the same frame.
-        p.tap('#prep')
+        p.tap('#prep');p.tap('#pot')
         touch('Start',mat(104),pan(-195),pot(104))
         for i in range(1,18):
             a=math.pi*i/8
@@ -84,6 +98,7 @@ with sync_playwright() as pw:
         move(mat(0),plate(0))
         assert p.locator('.pan .tag').all_text_contents().count('')==2
         move(pan(0),mat(0));move(pot(0),mat(0))
+        p.tap('#spread')
         assert p.is_visible('#board.rolling') and p.locator('#mat .portion').count()==1
         p.tap('#pause');p.tap('#quit');p.tap('#playCafe')
         p.tap('#prep')
@@ -91,6 +106,7 @@ with sync_playwright() as pw:
         assert p.locator('#mat .portion').count()==1
         circle(mat)
         assert not p.is_visible('#board.plating')
+        p.tap('#pot');p.tap('#spread')
         circle(pot)
         assert p.is_visible('#pot.melted')
         move(pot(0),plate(0))
@@ -112,6 +128,9 @@ with sync_playwright() as pw:
         move(pan(0),mat(0))
         assert p.is_enabled('#prep')
         assert p.locator('#mat .portion').count()==3
+        assert p.locator('#mat .pistachio').count()==1
+        p.tap('#spread')
+        assert p.locator('#mat .pistachio').count()==3
         shot('mixed')
         circle(mat)
         assert p.is_visible('#board.plating')
@@ -141,7 +160,7 @@ with sync_playwright() as pw:
           renderCafe();
         }""")
         shot('busy')
-        for q in ['#pause','#audio','#box','#boost','.pan','.guest','.bowl','#prep','#pot','#board']:
+        for q in ['#pause','#audio','#box','#boost','.pan','.guest','.bowl','#prep','#pot','#board','#spread']:
             r=p.locator(q).first.bounding_box()
             assert min(r['width'],r['height'])>=43.9,(w,q,r)
             assert p.locator(q).first.evaluate("""el=>{

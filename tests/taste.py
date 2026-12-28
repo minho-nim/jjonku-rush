@@ -25,6 +25,7 @@ with sync_playwright() as p:
         def station(sel):
             box=page.locator(sel).bounding_box()
             return box['x']+box['width']/2,box['y']+box['height']/2,min(box['width']/580,box['height']/320)
+        page.click('#pot')
         cx,cy,unit=station('#melt')
         circle=[(110*math.cos(i*math.pi/8),110*math.sin(i*math.pi/8)) for i in range(18)]
         drag([(-210,-10),(210,-10)]*3 if grade=='투박' else circle)
@@ -34,6 +35,7 @@ with sync_playwright() as p:
         drag([(-200,0),(200,0),(-200,0)])
         if grade in ('우수','명품'):page.wait_for_selector('#prep[data-roast=crisp]')
         page.click('#board')
+        page.click('#spread')
         cx,cy,unit=station('#mat')
         r=110 if grade=='명품' else 48
         drag([(r*math.cos(i*math.pi/8),r*math.sin(i*math.pi/8)) for i in range(18)])

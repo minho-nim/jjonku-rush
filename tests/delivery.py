@@ -32,7 +32,7 @@ with sync_playwright() as p:
             # Vary only the recipe and freeze the clock between simulated customers.
             page.evaluate("""([i,flavors])=>{
               openCafe();
-              for(let n=0;n<16;n++)kitchen.tap();
+              for(let n=0;n<18;n++)kitchen.tap();
               kitchen.game.started=false;
               Object.assign(kitchen.game.guests[i],{id:10,flavors});
               handleEvents();
@@ -74,6 +74,7 @@ with sync_playwright() as p:
             move([dict(x=center['x']+x*unit,y=center['y']+y*unit) for x,y in coords])
         circle=[(100*math.cos(i*math.pi/8),100*math.sin(i*math.pi/8)) for i in range(18)]
         sweep=[(-205,0),(205,0),(-205,0)]
+        hit('#pot')
         path('#melt',circle)
         hit('#board')
         for i in range(3):
@@ -83,6 +84,7 @@ with sync_playwright() as p:
             assert page.is_visible('#prep[data-roast=crisp]')
             hit('#board')
         assert page.is_enabled('#prep') and page.locator('#mat .portion').count()==3
+        hit('#spread')
         path('#mat',circle)
         assert page.is_visible('#board.plating')
         hit('.pan[data-slot="0"]')
@@ -98,6 +100,7 @@ with sync_playwright() as p:
             assert page.locator('.pan:enabled').count()==i
             assert page.get_attribute(f'.guest[data-slot="{i}"]','data-mood')=='love'
             if i==2:
+                hit('#pot')
                 path('#melt',circle)
                 hit('#board')
                 hit('#prep')

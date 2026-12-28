@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffe8bf">
 <title>쫀쿠러쉬 by MINO · 두쫀쿠 만들기</title>
-<meta name="description" content="카다이프를 볶고 쫀득한 피를 늘려 두쫀쿠를 만들어요! 60초 안에 몇 개나 팔 수 있을까요?">
+<meta name="description" content="볶은 카다이프에 피스타치오 스프레드를 얹고 마시멜로 피로 감싸 두쫀쿠를 만들어요! 60초 안에 몇 개나 팔 수 있을까요?">
 <meta property="og:title" content="쫀쿠러쉬 by MINO">
 <meta property="og:description" content="60초 안에 두쫀쿠 몇 개 가능? 친구와 기록을 겨뤄 보세요.">
 <meta property="og:image" content="https://minho-nim.github.io/jjonku-rush/share.png">
@@ -69,15 +69,18 @@
  <div id="bowlRow"></div>
  <div id="panRow"></div>
  <div id="stations">
-   <button id="prep" type="button" aria-describedby="guide" aria-label="카다이프 볶기">
-     <span class="stationTitle">카다이프 볶기</span>
+   <button id="prep" type="button" aria-describedby="guide" aria-label="카다이프 넣기">
+     <span class="stationTitle">카다이프 넣기</span>
      <span id="bench"></span>
      <span class="meter"><i></i></span>
    </button>
-   <button id="pot" type="button" aria-describedby="guide">
+   <button id="pot" type="button" aria-keyshortcuts="V" aria-describedby="guide">
      <span class="stationTitle"></span>
      <span id="melt"></span>
      <span class="meter"><i></i></span>
+   </button>
+   <button id="spread" type="button" aria-label="피스타치오 스프레드 넣기" aria-keyshortcuts="B" aria-describedby="guide">
+     <span id="jar"></span><span class="stationTitle">스프레드</span>
    </button>
    <button id="board" type="button" aria-describedby="guide">
      <span class="stationTitle"></span>

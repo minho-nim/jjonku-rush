@@ -75,7 +75,9 @@ function handleEvents(){
     switch(type){
       case 'end':cafeOver();return;
       case 'loaded':
-        tipLeft=0;sfx('take');spring(bench);break;
+        tipLeft=0;sfx('take');spring(i===1?melt:bench);break;
+      case 'spread':
+        tipLeft=0;sfx('dip');spring(jar);crumbs(mat,'#94b534',7,.4);break;
       case 'rest':
         hintCafe('불 끄기 완료! 팬에 보관해요',850);sfx('seal');break;
       case 'melt':
@@ -134,7 +136,7 @@ function handleEvents(){
 }
 function tip(g){
   const hand=g.hand;
-  if(!g.fever&&!g.lock&&!dragging&&(g.fire.hot||gestures.size||g.board.ready&&g.canPlate))return prepGuide(g);
+  if(!g.fever&&!g.lock&&!dragging&&(g.fire.hot||g.needsSpread||gestures.size||g.board.ready&&g.canPlate))return prepGuide(g);
   if(g.board.ready&&!g.canPlate&&hand&&!hand.flavors.length&&!g.fever)return '손님에게 먼저 건네 접시를 비워요';
   if(!hand)return tipLeft>0&&!g.prep.progress?tipText:prepGuide(g);
   if(g.lock||tipLeft>0)return tipText;
@@ -390,8 +392,8 @@ function cafeKey(e){
     if(!dragging&&!gestures.size&&!e.repeat)cafeAction(2,[1,0,2][['KeyZ','KeyX','KeyC'].indexOf(e.code)]);
     return;
   }
-  if((e.code==='Space'||e.code==='KeyV')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!kitchen.game.fever&&!e.target.matches('#pause,#audio,#full,#box,#boost')){
-    e.preventDefault();if(!e.repeat)tapPrep(e.code==='KeyV'?1:e.shiftKey?0:undefined);return;
+  if(['Space','KeyV','KeyB'].includes(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!kitchen.game.fever&&!e.target.matches('#pause,#audio,#full,#box,#boost')){
+    e.preventDefault();if(!e.repeat)tapPrep(e.code==='KeyB'?3:e.code==='KeyV'?1:e.shiftKey?0:undefined);return;
   }
   const powder=['KeyA','KeyS','KeyD','KeyG','KeyH'].indexOf(e.code);
   const num=['Digit1','Digit2','Digit3','Digit4','Digit5'].indexOf(e.code);
