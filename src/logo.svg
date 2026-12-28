@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="144 0 610 238" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<defs>
+ <linearGradient id="green" x2="0" y2="1"><stop stop-color="#e4f383"/><stop offset=".54" stop-color="#bddd61"/><stop offset=".55" stop-color="#abcf49"/><stop offset="1" stop-color="#90bd46"/></linearGradient>
+ <linearGradient id="choco" x2="0" y2="1"><stop stop-color="#de9253"/><stop offset=".52" stop-color="#c47842"/><stop offset=".53" stop-color="#af5c31"/><stop offset="1" stop-color="#974329"/></linearGradient>
+ <g id="b" transform="translate(0 12) rotate(-9 232 115)">
+ <path d="M188 57Q211 54 227 55M209 58Q208 83 186 96M209 78L226 94M249 55Q269 54 284 56M269 57Q265 83 248 94M267 77Q276 88 287 95"/>
+ <path d="M236 111V133M185 135Q237 138 287 134M201 163L202 183Q247 187 285 182"/></g>
+ <g id="c" transform="rotate(-3 367 111)"><path d="M328 56Q375 53 409 56Q409 82 403 102L329 102M320 137Q367 140 417 137M367 137L366 177"/></g>
+ <g id="d" transform="rotate(4 520 114)"><path d="M464 61Q493 58 518 61L517 107L466 108L466 158Q496 161 528 157M548 111L575 109M576 52L576 178"/></g>
+ <g id="e" transform="translate(0 8) rotate(9 666 126)"><path d="M647 67Q640 96 616 113M644 83L677 110M608 148Q650 151 685 147M650 150L650 188M718 60L718 190"/></g>
+ <g id="letters"><use href="#b"/><use href="#c"/><use href="#d"/><use href="#e"/></g>
+</defs>
+<g transform="translate(0 -8)">
+<use href="#letters" stroke="#b06937" stroke-width="51" opacity=".32" y="16"/>
+<use href="#letters" stroke="#fffdf1" stroke-width="54" y="8"/>
+<use href="#letters" stroke="#fffdf1" stroke-width="53"/>
+<use href="#letters" stroke="#532915" stroke-width="39" y="7"/>
+<use href="#letters" stroke="#532915" stroke-width="38"/>
+<use href="#letters" stroke="#74371e" stroke-width="29" y="3"/>
+<g stroke="url(#green)" stroke-width="26"><use href="#b" stroke-width="20"/><use href="#c"/></g>
+<g stroke="url(#choco)" stroke-width="25"><use href="#d"/><use href="#e"/></g>
+<path d="M177 71l10 -2M205 184l1 9M321 52l30 -1m13 0h1M318 134l18 -1" stroke="#faffbc" stroke-width="6"/>
+<path d="M463 59l24 -1M470 101h10M575 48v14M650 66l-4 13M724 69l-3 17M605 141h14" stroke="#ffc487" stroke-width="5.5"/>
+</g>
+</svg>

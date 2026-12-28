@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffe8bf">
+<title>쫀쿠러쉬 by MINO · 두쫀쿠 만들기</title>
+<meta name="description" content="60초 동안 두쫀쿠 몇 개까지 만들 수 있을까? 굽기를 맞추고 딸기, 말차, 코코아 주문을 완성하세요.">
+<meta property="og:title" content="쫀쿠러쉬 by MINO">
+<meta property="og:description" content="60초 안에 두쫀쿠 몇 개 가능? 친구와 기록을 겨뤄 보세요.">
+<meta property="og:image" content="https://minho-nim.github.io/jjonku-rush/share.png">
+<link rel="icon" href="data:,">
+<style>@@style.css</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="star" viewBox="0 0 52 64"><path stroke-linejoin="round" stroke="#d87b28" stroke-width="3.5" d="M26 3Q30 27 49 32Q30 37 26 61Q22 37 3 32Q22 27 26 3Z" fill="#ffda4b"/></symbol>
+<symbol id="heart" viewBox="0 0 48 46"><path stroke="#863f2b" stroke-width="3" d="M23 43Q-6 20 6 8Q16 -1 24 12Q36 -3 44 11Q51 23 23 43Z" fill="#ff978e"/><path d="M9 16q0 -5 5 -6" stroke="#ffe6c7" fill="none" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="play" viewBox="0 0 36 40"><path d="M5 7Q5 2 11 5L31 17Q35 20 31 23L11 36Q5 39 5 32Z" fill="#fffcdf" stroke="#65301e" stroke-width="3.5"/></symbol>
+<symbol id="book" viewBox="0 0 36 36"><g stroke="#67361f" stroke-linejoin="round" stroke-width="2.7"><path d="M2 7Q12 4 18 10Q24 4 34 7V30Q24 27 18 32Q12 27 2 30Z" fill="#ffdf8d"/><path d="M3 5Q10 2 18 8Q26 2 33 5V26Q24 23 18 29Q12 23 3 26Z" fill="#fff9e3"/><path d="M18 8v21m-10 -17 5 1m-5 4 5 1m10 -5 5 -1m-5 6 5 -1" fill="none" stroke-linecap="round"/></g></symbol>
+</defs></svg>
+<main>
+<div id="kitchen"></div>
+<div id="napkin"></div>
+<img class="prop left" src="@@left.svg" alt="">
+<img class="prop right" src="@@right.svg" alt="">
+<section id="menu">
+<h1><img src="@@logo.svg" alt="쫀쿠러쉬"><span id="brand">by MINO</span>
+<svg class="sprout" viewBox="0 0 80 49" stroke-linecap="round" stroke-linejoin="round" stroke="#593019" stroke-width="4.5" fill="#a5d44d"><path d="M40 46Q10 48 3 9Q34 7 40 46Z"/><path d="M40 46Q35 10 77 3Q80 38 40 46Z"/><path d="M40 46l16 -21M39 46L23 29" fill="none" stroke-width="3.5"/></svg>
+</h1>
+<div id="hero"><img src="@@hero.svg" alt="요리사 모자를 쓴 두쫀쿠와 피스타치오 속이 가득한 단면">
+<svg class="gleam a"><use href="#star"/></svg><svg class="gleam b"><use href="#star"/></svg>
+<svg class="gleam c"><use href="#star"/></svg><svg class="gleam d"><use href="#star"/></svg>
+<svg class="gleam e"><use href="#heart"/></svg>
+</div>
+<div id="menuButtons">
+<button class="primary" id="rush"><svg><use href="#play"/></svg>60초 러쉬</button>
+<div id="options"><button id="start">연습하기</button>
+<button id="help"><svg><use href="#book"/></svg>게임 방법</button></div>
+</div>
+</section>
+<section id="game" hidden>
+<div id="steps"></div>
+<div id="hud" hidden><div id="clock"></div><div id="order"></div><div id="points"></div></div>
+<h2 aria-live="polite" id="title"></h2>
+<p id="hint"></p>
+<div id="work"><svg id="art" viewBox="0 0 600 420" stroke-linejoin="round" stroke-linecap="round"></svg></div>
+<div id="inputs">
+<div id="meter"><div id="fill"></div><div id="target"></div><div id="needle"></div></div>
+<div id="choices" hidden></div>
+<button class="primary" id="action"></button>
+</div>
+<output id="feedback" aria-live="polite"></output>
+</section>
+<section id="result" hidden>
+<h2>두쫀쿠 완성!</h2>
+<div id="stars"></div>
+<p id="score"></p>
+<div id="againButtons"><button class="primary" id="again">한 번 더 만들기</button><button id="toMenu">처음으로</button></div>
+</section>
+<button class="round" id="pause" aria-label="일시 정지" hidden><svg viewBox="0 0 32 32"><path d="M10 7V25M22 7V25" stroke-width="6"/></svg></button>
+<aside>
+<button class="round" id="audio" aria-label="효과음 끄기" aria-pressed="true"><svg viewBox="0 0 32 32"><path d="M3 12H9L16 6V26L9 20H3Z" fill="#77402a"/><path class="wave" d="M21 11q5 5 0 10M25 6q9 10 0 20"/><path class="silent" d="M22 12l7 8m0 -8 -7 8"/></svg></button>
+<button class="round" id="full" aria-label="전체 화면"><svg viewBox="0 0 32 32"><path d="M5 12V5H12M20 5H27V12M27 20V27H20M12 27H5V20"/></svg></button>
+</aside>
+</main>
+<dialog aria-labelledby="panelHeading" id="panel"><h2 id="panelHeading"></h2><div id="panelText"></div><small id="version" hidden>by MINO · v@@version</small><button class="primary" id="resume"></button><button id="quit">처음으로</button></dialog>
+<script>
+@@config.js
+@@cooking.js
+@@rush.js
+@@game.js
+</script>
+</body></html>
