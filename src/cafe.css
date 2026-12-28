@@ -115,7 +115,11 @@ main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
  dialog[data-mode="help"] button{display:inline-flex;min-width:8em;font-size:18px}
 }
 /* The delivery ticket sits above the guests, so regular orders stay playable. */
-#box{position:absolute;top:11.9%;left:50%;transform:translateX(-50%);z-index:3;width:min(94vw,77dvh);height:7.7%;min-height:0;display:flex;justify-content:space-evenly;gap:.28em;padding:0 .55em .15em;background:#ffe180;box-shadow:0 .15em #a46139,inset 0 .14em #fff3be;overflow:hidden;border-radius:.6em;border-width:.12em;font-size:min(4.35vw,2.95dvh);scale:1;translate:0}
+#box{position:absolute;top:11.9%;left:50%;transform:translateX(-50%);z-index:3;width:min(94vw,77dvh);height:7.7%;min-height:0;display:flex;justify-content:space-between;gap:.28em;padding:0 .65em .15em .42em;background:#ffe180;box-shadow:0 .15em #a46139,inset 0 .14em #fff3be;overflow:hidden;border-radius:.6em;border-width:.12em;font-size:min(4.35vw,2.95dvh);scale:1;translate:0}
+/* The ribbon sits behind the seal and stops above the countdown strip. */
+#boxSeal{position:relative;flex:none;width:min(2.45em,5.9dvh);display:grid;place-items:center;pointer-events:none}
+#boxSeal:before{content:'';position:absolute;inset:-100% 19%;background:#ed6452;border-inline:.08em solid #ab402d;box-shadow:inset .12em 0 #ff9f7e,inset -.12em 0 #ff9f7e}
+#boxSeal svg{position:relative;width:100%;height:auto;rotate:-10deg}
 #box.accepted{background:#ffedc9}
 #box.aim{background:#beef72}
 #boxItems{display:flex;align-items:center;gap:.1em}

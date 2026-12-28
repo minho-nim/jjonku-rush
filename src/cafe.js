@@ -108,7 +108,7 @@ function handleEvents(){
         crumbs(boost,'#ff992e',12,1.15);sfx('fever');break;
       case 'cool':tipLeft=0;break;
       case 'offer':sfx('yay');hintCafe('단체 주문! 상자를 누르면 12초 도전',1800);break;
-      case 'accept':sfx();hintCafe('가루를 묻혀 위쪽 상자에 담아요');break;
+      case 'accept':spring($('boxSeal').firstElementChild);sfx();hintCafe('가루를 묻혀 위쪽 상자에 담아요');break;
       case 'packed':sfx('take');spring($('boxItems'));hintCafe('쏙! 남은 맛도 채워요',650);break;
       case 'shipped':burst(boxButton,'포장 완료! +'+points);crumbs(boxButton,'#f69c27',14,1.4);spring($('cash'));sfx('jackpot');break;
       case 'late':burst(boxButton,'포장 시간 초과','bad');sfx('oops');break;

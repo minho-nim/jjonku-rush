@@ -52,7 +52,18 @@
   </button>
   <div id="cash"></div>
 </div>
-<button id="box" hidden><span id="boxLabel"></span><span id="boxItems"></span><span id="boxTime"></span><i></i></button>
+<button id="box" hidden>
+  <span id="boxSeal" aria-hidden="true">
+    <svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="32" cy="33" r="29" fill="#ce8844" stroke="#6c351f" stroke-width="3"/>
+      <circle cx="32" cy="30" r="27" fill="#ffedbd" stroke="#fff9e3" stroke-width="2"/>
+      <path d="M16 43L20 19L32 35L44 19L48 43" stroke="#d49857" stroke-width="9" transform="translate(0 2)"/>
+      <path d="M16 43L20 19L32 35L44 19L48 43" stroke="#542719" stroke-width="9"/>
+      <path d="M18 36L20 22M41 22L44 18" stroke="#a25b36" stroke-width="2.5"/>
+    </svg>
+  </span>
+  <span id="boxLabel"></span><span id="boxItems"></span><span id="boxTime"></span><i></i>
+</button>
 <div id="cafe">
  <div id="guestRow"></div>
  <div id="bowlRow"></div>

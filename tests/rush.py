@@ -134,8 +134,13 @@ with sync_playwright() as p:
         assert page.locator('.pan:enabled').count()==3
         deliver(2,1)
         page.wait_for_selector('#box:visible')
-        hit('#box')
+        seal=page.locator('#boxSeal svg')
+        assert seal.is_visible()
+        assert page.locator('#box').evaluate('el=>el.scrollWidth<=el.clientWidth')
+        b=seal.bounding_box()
+        (page.touchscreen.tap if mobile else page.mouse.click)(b['x']+b['width']/2,b['y']+b['height']/2)
         page.wait_for_selector('#box.accepted')
+        assert seal.is_visible()
         hit('#pause')
         page.wait_for_selector("#panel:visible")
         t=page.inner_text('#boxTime')
@@ -148,6 +153,7 @@ with sync_playwright() as p:
         swipe(0,[flavors[0]],None)
         assert page.locator('#boxItems b').count()==1
         shot('box')
+        page.locator('#box').screenshot(path=out/f'{width}-tag.png')
         hit(selector('pan',1));hit(selector('bowl',flavors[1]));hit('#box')
         assert page.locator('#boxItems b').count()==2
         batch()
