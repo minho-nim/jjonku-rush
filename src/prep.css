@@ -17,8 +17,6 @@
 #cafe .pan .bake{height:60%;top:1%;width:66%;left:17%}
 .pan[data-status="grade3"] .tag{background:#ffed61}
 .pan[data-status="grade3"] .bake{filter:drop-shadow(0 0 .4em #ffe853)}
-#cafe .pan:disabled{opacity:.63;cursor:default}
-#cafe .pan:disabled .tag{visibility:hidden}
 #cafe .pan:enabled .bake{animation:stamp .18s ease-out}
 @media(max-aspect-ratio:3/4){
  #cafe #prep{height:46%;top:43.5%}

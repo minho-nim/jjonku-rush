@@ -8,7 +8,7 @@ const wishes=[
 ];
 const counterRules={
   duration:60000, hearts:3,
-  offers:[17000,40000], jitter:4000, decide:4000, pack:12000, boxPoints:900,
+  offers:[14000,37000], jitter:3000, decide:4000, pack:15000, boxPoints:900,
   skillPoints:20, preferenceTip:60, beatMin:140, beatMax:650,
   batchBonusTime:5000, tapSteps:[4,2,4],
   // Stagger the opening deadlines so a slow first sale doesn't empty all seats.

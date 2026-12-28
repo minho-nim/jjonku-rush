@@ -44,8 +44,9 @@ with sync_playwright() as p:
             else:page.keyboard.press('Space')
             if i==3:check('stretch','#bench')
             if i==5:check('round','#bench')
-        check('serve','.pan:nth-child(3) .tag','#cash')
-        for key in 'xsw':page.keyboard.press(key)
+        assert page.locator('.pan').count()==1
+        check('serve','.pan .tag','#cash')
+        for key in 'sw':page.keyboard.press(key)
         assert 150<=int(page.inner_text('#cash')[:-1])<=270
         page.keyboard.press('Escape')
         check('pause','#quit')

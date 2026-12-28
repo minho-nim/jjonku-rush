@@ -1,4 +1,4 @@
-/* Serving hatch, powder shelf and three burners */
+/* Serving hatch, powder shelf and one serving plate */
 #menuButtons #playCafe{font-size:clamp(26px,4.1dvh,56px)}
 main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
 #counter{--board:min(95vw,105dvh);--font:min(3dvh,4.5vw);font-size:var(--font)}
@@ -47,12 +47,12 @@ main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
 .bowlLabel{translate:0 -.2em}
 .coated .bowlLabel{background:#ffeb66}
 .coated .dish{scale:1.06;filter:drop-shadow(0 3px #fff8ca)!important}
-#cafe .pan{justify-content:flex-start}
+#cafe .pan{justify-content:flex-start;width:min(60%,37dvh);cursor:grab}
 .bake{display:flex;position:absolute;height:56%;width:56%;top:0;left:20.5%;align-items:center;justify-content:center;transform-origin:bottom}
 .bake .cookie{height:100%;width:100%}
 .tag{position:absolute;bottom:13%;padding-inline:.68em;white-space:nowrap;font-size:1.02em}
 .carried .bake{translate:0 -8%;scale:1.1;filter:drop-shadow(0 5px #fff6bc)}
-.dragging .carried .bake{opacity:.28}
+.dragging .pan .bake{visibility:hidden}
 #guide{top:93%;font-size:1.06em;line-height:1.2;white-space:nowrap;-webkit-text-stroke:.22em #fff4d4;paint-order:stroke fill;filter:drop-shadow(0 2px #d9805033)}
 #carry{position:absolute;z-index:6;left:0;top:0;width:min(14dvh,21vw);filter:drop-shadow(0 6px 3px #692b1e55)}
 #flecks{position:absolute;inset:0;z-index:7;overflow:hidden}

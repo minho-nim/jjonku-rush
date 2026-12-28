@@ -35,8 +35,8 @@ with sync_playwright() as p:
                 drag([(0,0),(155*side,0)])
         r=110 if grade=='명품' else 48
         drag([(r*math.cos(i*math.pi/8),r*math.sin(i*math.pi/8)) for i in range(18)])
-        assert page.locator('.pan .tag').all_text_contents()==[grade]*3
-        for cls in ('pan','bowl','guest'):
+        assert page.locator('.pan .tag').all_text_contents()==[grade]
+        for cls in ('bowl','guest'):
             page.locator('.'+cls).nth(1).click()
         guest=page.locator('.guest').nth(1)
         assert guest.get_attribute('data-mood')==mood

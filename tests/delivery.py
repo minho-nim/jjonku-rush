@@ -1,0 +1,69 @@
+"""Deliver from all five bowls to all seats with real mouse and touch events."""
+from playwright.sync_api import sync_playwright
+from itertools import combinations
+import sys
+
+url=next((arg for arg in sys.argv if arg.startswith('http')),'http://127.0.0.1:3000/')
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    for w,h in [(400,844),(1400,900)]:
+        touch=w==400
+        page=browser.new_page(viewport={'width':w,'height':h},is_mobile=touch,has_touch=touch,reduced_motion='reduce')
+        errors=[]
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.on('console',lambda e:errors.append(e.text) if e.type=='error' else None)
+        page.goto(url)
+        page.evaluate('document.fonts.ready')
+        hit=page.tap if touch else page.click
+        hit('#playCafe')
+        session=page.context.new_cdp_session(page)
+        def move(pts):
+            if touch:
+                for i,pt in enumerate(pts):
+                    session.send('Input.dispatchTouchEvent',{'type':'touchMove' if i else 'touchStart','touchPoints':[pt]})
+                session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+            else:
+                page.mouse.move(**pts[0]);page.mouse.down()
+                for pt in pts[1:]:page.mouse.move(**pt,steps=3)
+                page.mouse.up()
+        def pos(selector):
+            return page.locator(selector).evaluate_all('els=>els.map(el=>{let r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})')
+        def prepare(i,flavors):
+            # Vary only the recipe and freeze the clock between simulated customers.
+            page.evaluate("""([i,flavors])=>{
+              openCafe();
+              for(let n=0;n<10;n++)kitchen.tap();
+              kitchen.game.started=false;
+              Object.assign(kitchen.game.guests[i],{id:10,flavors});
+              handleEvents();
+            }""",[i,flavors])
+        prepare(0,[0])
+        cookie,=pos('.pan')
+        guests=pos('.guest')
+        bowls=pos('.bowl')
+        failures=[]
+        for i,guest in enumerate(guests):
+            for f,bowl in enumerate(bowls):
+                for mode in ['swipe','fromBowl','regrab']:
+                    prepare(i,[f])
+                    if mode=='swipe':move([cookie,bowl,guest])
+                    elif mode=='fromBowl':move([bowl,guest])
+                    else:
+                        move([cookie,bowl])
+                        move([cookie,guest])
+                    if not page.is_visible('#prep'):failures.append((i,f,mode,page.inner_text('#guide')))
+        for a,b in combinations(range(5),2):
+            prepare(1,[a,b])
+            move([cookie,bowls[b],bowls[a],guests[1]])
+            if not page.is_visible('#prep'):failures.append((a,b,'half',page.inner_text('#guide')))
+            prepare(1,[a,b])
+            move([cookie,bowls[a]])
+            move([cookie,bowls[b]])
+            assert page.inner_text('.pan .tag')=='반반'
+            move([cookie,guests[1]])
+            if not page.is_visible('#prep'):failures.append((a,b,'split drops',page.inner_text('#guide')))
+        print(w, '65 deliveries, failures:',failures,flush=True)
+        assert not errors,errors
+        assert not failures
+        page.close()
+    browser.close()
