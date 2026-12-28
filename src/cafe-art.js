@@ -8,7 +8,7 @@ const picture=(box,content,cls='')=>`<svg aria-hidden="true" class="${cls}" view
 const cafeColors=['#985033','#fa8e9f','#9fbe46','#f6bf51','#514959','#bb643e'];
 const cafeShade=['#65301d','#c45267','#648125','#bb732d','#29212d','#7e3d24'];
 const cafeLight=['#e79959','#ffe0cb','#e2f889','#fff1a7','#e2d7ce','#ffc178'];
-function cookieImage(f=5,second=-1,expression=true,quality=null){
+function cookieImage(f=5,second=-1,expression=true,quality=null,roast=null){
   const c=cafeColors[f],dark=cafeShade[f];
   let art=ellipse(50,53,44,38,dark,rim,4)+ellipse(50,48,42,34,c);
   if(second>=0){
@@ -27,7 +27,7 @@ function cookieImage(f=5,second=-1,expression=true,quality=null){
   }
   if(expression)art+=ellipse(34,49,4,5,rim)+ellipse(66,49,4,5,rim)+ellipse(24,58,7,4,'#ff997f')+ellipse(76,58,7,4,'#ff997f')+line('M44 54q6 8 12 0',rim,3);
   if(quality&&!quality[2])art=group('transform="translate(4 20) rotate(-9 50 50) scale(.96 .74)"',art);
-  return picture('0 0 100 100',art,'cookie');
+  return picture('0 0 100 100',art,roast==='burnt'?'cookie burnt':'cookie');
 }
 function guestImage(animal,reaction=null){
   const c=['#fff8ec','#e4a26b','#ffbb74','#faf1d4','#f5a9a4'][animal];
@@ -84,7 +84,7 @@ function guestImage(animal,reaction=null){
       group('class="chew"',line('M51 77l17 9-17 5M129 77l-17 9 17 5',ink,4.5)+mouth(line('M81 103q5 6 9 0q4 6 9 0',rim,4)));
     // Keep the served portion here. The next plate may already be selected.
     const [a,b]=reaction.flavors;
-    face+=group('class="morsel"',cookieImage(a,b,false,reaction.quality).replace('<svg ','<svg x="53" y="74" width="74" height="74" '));
+    face+=group('class="morsel"',cookieImage(a,b,false,reaction.quality,reaction.roast).replace('<svg ','<svg x="53" y="74" width="74" height="74" '));
     for(let i=0;i<2+grade*3;i++){
       const dx=(i%2?1:-1)*(45+grade*9+(i*7)%24),dy=28-(i*37)%92;
       const color=[cafeColors[i%2?b??a:a],'#f7ce68','#acd05c'][i%3];

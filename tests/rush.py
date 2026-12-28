@@ -60,29 +60,20 @@ with sync_playwright() as p:
     hit('#playCafe')
     shot('first')
     def batch(first=False):
-        box=page.locator('#bench').bounding_box()
-        x,y=box['x']+box['width']/2,box['y']+box['height']/2
-        unit=min(box['width']/580,box['height']/320)
-        trace([(x-205*unit,y),(x+205*unit,y),(x-205*unit,y)])
-        assert page.get_attribute('#board','data-stage')=='1'
         box=page.locator('#mat').bounding_box()
         x,y=box['x']+box['width']/2,box['y']+box['height']/2
         unit=min(box['width']/580,box['height']/320)
-        trace([(x,y),(x-190*unit,y)])
-        if first:shot('pulled')
-        trace([(x,y),(x+190*unit,y)])
-        assert page.is_visible('#board.sealing')
-        target=page.locator('#board').bounding_box()
-        point=dict(x=target['x']+target['width']/2,y=target['y']+target['height']/2)
-        if mobile:
-            session.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[point]})
-        else:
-            page.mouse.move(**point);page.mouse.down()
-        page.wait_for_timeout(410)
-        if mobile:session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
-        else:page.mouse.up()
+        circle=[(x+100*unit*math.cos(i*math.pi/8),y+100*unit*math.sin(i*math.pi/8)) for i in range(18)]
+        trace(circle,1)
         assert page.get_attribute('#board','data-stage')=='2'
-        trace([(x+100*unit*math.cos(i*math.pi/8),y+100*unit*math.sin(i*math.pi/8)) for i in range(18)],1)
+        box=page.locator('#bench').bounding_box()
+        a,b=box['x']+box['width']/2,box['y']+box['height']/2
+        trace([(a-205*unit,b),(a+205*unit,b),(a-205*unit,b)])
+        page.wait_for_selector('#prep[data-roast=crisp]')
+        trace([(a,b),(x,y)])
+        trace(circle,1)
+        assert page.is_visible('#board.plating')
+        trace([(x,y),center('pan',0)])
         assert page.locator('.pan:enabled').count()==1,page.inner_text('#guide')
     batch(True)
     shot('trays')
@@ -170,6 +161,7 @@ with sync_playwright() as p:
         hit('#resume')
 
         before=cash()
+        page.wait_for_selector('#counter:not(.fever)')
         flavors=[['코코아','딸기','말차','인절미','흑임자'].index(name) for name in page.get_attribute('#boxItems','aria-label').split()]
         swipe([flavors[0]],None)
         assert page.locator('#boxItems b').count()==1

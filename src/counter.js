@@ -1,4 +1,4 @@
-// The pan adds one portion. A shared pull and roll finish only the portions on the board.
+// Melt the shell, transfer one filling per pan, then roll and plate the batch.
 function makeCounter(random=Math.random){
   const cfg=counterRules;
   const tastes=powderNames.length;
@@ -6,13 +6,13 @@ function makeCounter(random=Math.random){
   const game={
     left:cfg.duration, lives:cfg.hearts, sales:0, score:0, chain:0, peak:0,
     heat:0, fever:0, target:-1, stars:0, jackpots:0, lock:0, started:false, ended:false, lost:0,
-    quality:[false,false,false], perfectBatches:0, pleased:0, tips:0,
-    fire:beginBatch(), board:null, tray:[null,null,null], batches:0,
-    get prep(){return this.board||this.fire},
+    roast:null,quality:[false,false,false], perfectBatches:0, pleased:0, tips:0,
+    fire:beginBatch(), board:beginBatch(1), tray:[null,null,null], batches:0,
+    get prep(){return this.fire.hot||this.board.stage===2&&!this.board.portions.length?this.fire:this.board},
     get canCook(){
       const board=this.board;
-      return !this.fever&&(!board||board.stage===1&&!board.progress)&&
-        this.tray.filter(Boolean).length+(board?.portions.length||0)<3;
+      return !this.fever&&board.stage===2&&!board.progress&&
+        this.tray.filter(Boolean).length+board.portions.length<3;
     },
     guests:[], hand:null, specials:0, box:null, boxes:0
   };
@@ -44,108 +44,107 @@ function makeCounter(random=Math.random){
     game.ended=true;game.hand=null;
     emit('end',-1);
   }
-  function beginBatch(){
-    return {stage:0,progress:0,left:0,right:0,elapsed:0,
-      portions:[],edges:[false,false],pulls:[false,false],turn:[0,0],
+  function beginBatch(stage=0){
+    return {stage,progress:0,elapsed:0,
+      portions:[],hot:false,heatMs:0,wide:false,ready:false,turn:[0,0],
       taps:0,onBeat:0,lastTap:0};
   }
   function select(i){
     if(game.ended||game.lock||!game.tray[i])return;
     game.hand=game.tray[i];
-    game.quality=game.hand.quality;
+    game.quality=game.hand.quality;game.roast=game.hand.roast;
   }
-  function readyCookie(quality,gold,thin=false){
-    const i=game.tray.indexOf(null);
+  function readyCookie(quality,gold,roast,i=game.tray.indexOf(null)){
     if(i<0)return;
-    game.tray[i]={flavors:[],gold,extra:false,quality,thin};
+    game.tray[i]={flavors:[],gold,extra:false,quality,roast};
     if(!game.hand)select(i);
   }
   function refill(){
     game.hand=null;
     const i=game.tray.findIndex(Boolean);
     if(i>=0)select(i);
-    else if(game.fever)readyCookie(game.quality,true);
+    else if(game.fever)readyCookie(game.quality,true,game.roast);
   }
-  // Stage 0 uses travel across the pan, stage 1 uses two independent pulls,
-  // stage 2 uses angular travel. Values are fractions of the gesture goal.
-  function earned(p){
-    // Rhythm and path are two ways to earn the same characteristic.
-    if(p.taps>=cfg.tapSteps[p.stage]&&p.onBeat===p.taps)return true;
-    if(p.stage===0)return p.edges.every(Boolean);
-    if(p.stage===1)return p.pulls.every(Boolean);
-    return Math.max(...p.turn)>=.75;
+  // Only the current pan is on the heat. Releasing it away from the dough
+  // leaves it cooking until the player moves it across.
+  function ignite(){
+    if(game.ended||game.lock||!game.canCook)return;
+    game.started=game.fire.hot=true;
   }
-  function work(stage,amount,side,sample){
+  function roast(){
+    const p=game.fire;
+    if(p.heatMs>cfg.toastMax)return 'burnt';
+    if(p.heatMs<cfg.toastMin)return 'soft';
+    return p.wide||p.taps>=3&&p.onBeat===p.taps?'crisp':'uneven';
+  }
+  function finishPan(){
+    const p=game.fire,b=game.board;
+    if(!p.hot||game.ended||game.lock||!game.canCook)return;
+    const result=roast();
+    b.portions.push({roast:result,start:b.portions.length?b.elapsed-p.heatMs:0});
+    game.fire=beginBatch();
+    emit('added',1,{roast:result});
+  }
+  function place(slot){
+    const b=game.board;
+    if(!b.ready||game.ended||game.lock||game.fever||game.tray[slot]!==null)return;
+    const empty=slots.filter(i=>i!==slot&&!game.tray[i]);
+    if(b.portions.length>empty.length+1)return;
+    const destinations=[slot,...empty];
+    b.portions.forEach((portion,i)=>{
+      const quality=[portion.roast==='crisp',b.chewy,b.round];
+      if(quality.every(Boolean))game.perfectBatches++;
+      readyCookie(quality,b.elapsed-portion.start<=cfg.batchBonusTime,portion.roast,destinations[i]);
+    });
+    game.batches++;
+    game.board=beginBatch(1);
+    emit('batch',-1);
+  }
+  // Stir the pot, sweep the pan, then roll once for all the filled portions.
+  function work(stage,amount,sample){
     const p=stage===0?game.fire:game.board;
-    if(!p||game.ended||game.lock||game.fever||stage!==p.stage||!(amount>0))return;
-    if(p.sealing)return;
-    if(stage===2&&p.portions.length>game.tray.filter(v=>!v).length)return;
-    if(stage===0&&!game.canCook)return;
-    game.started=true;
-    if(sample){
-      if(stage===0){
-        p.edges[0] ||= sample.min<=145;
-        p.edges[1] ||= sample.max>=435;
-      }else if(stage===1){
-        p.pulls[side==='left'?0:1] ||= sample.length>=100;
-      }else if(sample.radius>=67&&sample.radius<=166){
-        p.turn[sample.clockwise?0:1]+=Math.min(amount,1-p.progress);
-      }
-    }
-    if(stage===1){
-      if(side!=='left'&&side!=='right')return;
-      p[side]=Math.min(1,p[side]+amount);
-      p.progress=(p.left+p.right)/2;
-    }else p.progress=Math.min(1,p.progress+amount);
-    if(p.progress<1-1e-6)return;
-    const skill=earned(p);
+    if(game.ended||game.lock||game.fever||stage!==p.stage||!(amount>0)||p.ready)return;
     if(stage===0){
-      const board=game.board??={...beginBatch(),stage:1};
-      board.portions.push({crisp:skill,start:board.elapsed-p.elapsed});
-      game.fire=beginBatch();
-      emit('step',1);
-    }else if(stage===1){
-      p.stretched=skill;
-      p.sealing=true;
-      emit('wrap',1);
-    }else{
-      for(const portion of p.portions){
-        const quality=[portion.crisp,p.chewy,skill];
-        if(quality.every(Boolean))game.perfectBatches++;
-        readyCookie(quality,p.elapsed-portion.start<=cfg.batchBonusTime,p.thin);
-      }
-      game.batches++;
-      game.board=null;
-      emit('batch',-1);
-    }
-  }
-  // A cancelled press leaves the filling open. Only a release commits the seal.
-  function seal(duration,beat=false){
-    const p=game.board;
-    if(!p?.sealing||game.ended||game.lock||game.fever)return;
-    const timed=duration>=cfg.sealMin&&duration<=cfg.sealMax;
-    p.chewy=p.stretched&&(timed||beat);
-    p.thin=!beat&&duration>cfg.sealMax;
-    p.sealing=false;
-    p.stage=2;p.taps=p.onBeat=p.progress=0;
-    emit('step',2,{chewy:p.chewy,thin:p.thin});
-  }
-  function tap(stage=game.prep.stage){
-    const p=stage===0?game.fire:game.board;
-    if(!p||p.stage!==stage||game.ended||game.lock||game.fever||(!stage&&!game.canCook))return;
-    const interval=p.elapsed-p.lastTap;
-    if(p.sealing){
-      const beat=p.taps===2&&p.onBeat===2&&interval>=cfg.beatMin&&interval<=cfg.beatMax;
-      seal(0,beat);
+      if(!game.canCook)return;
+      ignite();
+      if(sample)p.wide ||= sample.min<=180&&sample.max>=400;
+      p.progress=Math.min(1,p.progress+amount);
       return;
     }
+    if(stage===2&&(!p.portions.length||game.fire.hot))return;
+    if(stage===1&&game.tray.every(Boolean))return;
+    game.started=true;
+    if(sample&&sample.radius>=55&&sample.radius<=180)
+      p.turn[sample.clockwise?0:1]+=Math.min(amount,1-p.progress);
+    p.progress=Math.min(1,p.progress+amount);
+    if(p.progress<1-1e-6)return;
+    const skill=Math.max(...p.turn)>=.70||p.taps>=cfg.tapSteps[stage]&&p.onBeat===p.taps;
+    if(stage===1){
+      p.chewy=skill;
+      p.stage=2;p.progress=p.taps=p.onBeat=0;p.turn=[0,0];
+      emit('melt',1,{chewy:skill});
+    }else{
+      p.round=skill;
+      p.ready=true;
+      emit('rolled',2);
+    }
+  }
+  function tap(stage){
+    if(game.ended||game.lock||game.fever)return;
+    const b=game.board;
+    if(stage===undefined){
+      if(b.ready){place(game.tray.indexOf(null));return}
+      if(game.fire.hot&&game.fire.taps>=cfg.tapSteps[0]){finishPan();return}
+      stage=game.prep.stage;
+    }
+    if(stage===2&&game.fire.hot){finishPan();return}
+    const p=stage===0?game.fire:b;
+    if(p.stage!==stage||p.ready||(!stage&&!game.canCook)||stage===2&&!p.portions.length)return;
+    const interval=p.elapsed-p.lastTap;
     p.lastTap=p.elapsed;
-    if(!p.taps||(interval>=cfg.beatMin&&interval<=cfg.beatMax))p.onBeat++;
+    if(!p.taps||interval>=cfg.beatMin&&interval<=cfg.beatMax)p.onBeat++;
     p.taps++;
-    if(p.stage===1){
-      const side=p.left<1?'left':'right';
-      work(1,1,side);
-    }else work(p.stage,1/cfg.tapSteps[p.stage]);
+    work(stage,1/cfg.tapSteps[stage]);
   }
   function dip(f,sliding=false){
     if(game.ended||game.lock||!game.hand)return;
@@ -237,10 +236,11 @@ function makeCounter(random=Math.random){
     const special=g.flavors.length===2;
     if(special)game.specials++;
     const wish=wishes[g.animal];
-    const match=wish.skill===undefined?h.extra===wish.extra:game.quality[wish.skill];
-    const grade=game.quality.filter(Boolean).length;
+    const burnt=h.roast==='burnt';
+    const match=!burnt&&(wish.skill===undefined?h.extra===wish.extra:game.quality[wish.skill]);
+    const grade=burnt?0:game.quality.filter(Boolean).length;
     const mood=match?['unsure','content','smile','love'][grade]:'unsure';
-    const miss=h.thin&&wish.skill===1?'피가 얇아요…':wish.miss;
+    const miss=burnt?'탄 맛이 나요…':wish.skill===0&&h.roast==='soft'?'아직 눅눅해요':wish.miss;
     const comment=match?['조금 아쉬워',wish.okay,wish.praise,wish.best][grade]:miss;
     const tip=match?cfg.preferenceTip:0;
     if(match)game.tips++;
@@ -249,7 +249,7 @@ function makeCounter(random=Math.random){
       (g.wait>g.total*.6?cfg.quickTip:0)+Math.min(cfg.maxBonus,game.chain*cfg.chainStep))*(game.fever?2:1);
     game.score+=points;
     g.away=cfg.refill;
-    g.reaction={mood,comment,points,tip,grade,flavors:h.flavors,quality:game.quality};
+    g.reaction={mood,comment,points,tip,grade,flavors:h.flavors,quality:game.quality,roast:h.roast};
     useCookie();
     const star=game.target===i;
     const jackpot=star&&++game.stars===cfg.starGoal;
@@ -267,8 +267,11 @@ function makeCounter(random=Math.random){
     if(!game.left){end();return}
     updateBox(dt);
     game.lock=Math.max(0,game.lock-dt);
-    if(game.board)game.board.elapsed+=dt;
-    if(game.canCook&&(!game.hand&&!game.board||game.fire.progress))game.fire.elapsed+=dt;
+    if(!game.fever&&(game.board.stage===2||game.board.progress))game.board.elapsed+=dt;
+    if(game.canCook){
+      if(game.fire.hot)game.fire.heatMs+=dt;
+      game.fire.elapsed+=dt;
+    }
     const wasFever=game.fever>0;
     game.fever=Math.max(0,game.fever-dt);
     if(wasFever&&!game.fever){
@@ -295,5 +298,5 @@ function makeCounter(random=Math.random){
     }
     assignStar();
   }
-  return {game,events,advance,work,tap,seal,select,dip,serve,pack,activate};
+  return {game,events,advance,work,tap,ignite,roast,finishPan,place,select,dip,serve,pack,activate};
 }

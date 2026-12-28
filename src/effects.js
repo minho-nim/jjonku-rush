@@ -39,6 +39,7 @@ function sfx(kind='pop',streak=0,grade=2){
       play(src,filter,now+delay,len,level);
     }
     switch(kind){
+      case 'burn':grit(2100,.38,.27);pulse(161,65,.18,.19);break;
       case 'cook':pulse(245,91,.13,.21);grit(4600,.31,.095,.015);break;
       case 'seal':pulse(225,90,.105,.23);grit(920,.094,.19);pulse(506,950,.125,.13,.05);break;
       case 'stretch':pulse(190,605,.19,.13);grit(970,.08,.12);break;

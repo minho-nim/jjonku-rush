@@ -19,25 +19,23 @@ with sync_playwright() as p:
         for point in coords[1:]:
             page.mouse.move(*point)
         page.mouse.up()
-    for grade,mood,comment,points in [('투박','unsure','피가 두꺼워…',150),('보통','content','쫄깃하네',230),('우수','smile','쫀득쫀득!',250),('명품','love','인생 쫀쿠!',270)]:
+    for grade,mood,comment,points in [('투박','unsure','피가 덜 녹았어…',150),('보통','content','쫄깃하네',230),('우수','smile','쫀득쫀득!',250),('명품','love','인생 쫀쿠!',270)]:
         page.goto(url)
         page.click('#playCafe')
-        box=page.locator('#bench').bounding_box()
-        cx,cy=box['x']+box['width']/2,box['y']+box['height']/2
-        unit=min(box['width']/580,box['height']/320)
-        if grade in ('투박','보통'):
-            drag([(-80,0),(80,0)]*3)
-        else:
-            drag([(-200,0),(200,0),(-200,0)])
-        box=page.locator('#mat').bounding_box()
-        cx,cy=box['x']+box['width']/2,box['y']+box['height']/2
-        unit=min(box['width']/580,box['height']/320)
-        for side in [-1,1]:
-            drag([(0,0),(75*side,0)]*2 if grade=='투박' else [(0,0),(155*side,0)])
-        page.mouse.move(cx,cy);page.mouse.down()
-        page.wait_for_timeout(420);page.mouse.up()
+        def station(sel):
+            box=page.locator(sel).bounding_box()
+            return box['x']+box['width']/2,box['y']+box['height']/2,min(box['width']/580,box['height']/320)
+        cx,cy,unit=station('#mat')
+        circle=[(110*math.cos(i*math.pi/8),110*math.sin(i*math.pi/8)) for i in range(18)]
+        drag([(-210,-10),(210,-10)]*3 if grade=='투박' else circle)
+        cx,cy,unit=station('#bench')
+        drag([(-200,0),(200,0),(-200,0)])
+        if grade in ('우수','명품'):page.wait_for_selector('#prep[data-roast=crisp]')
+        page.click('#board')
+        cx,cy,unit=station('#mat')
         r=110 if grade=='명품' else 48
         drag([(r*math.cos(i*math.pi/8),r*math.sin(i*math.pi/8)) for i in range(18)])
+        page.click('.pan[data-slot="0"]')
         assert page.locator('.pan:enabled .tag').all_text_contents()==[grade]
         for cls in ('bowl','guest'):
             page.locator('.'+cls).nth(1).click()

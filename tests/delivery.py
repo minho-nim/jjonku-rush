@@ -32,7 +32,7 @@ with sync_playwright() as p:
             # Vary only the recipe and freeze the clock between simulated customers.
             page.evaluate("""([i,flavors])=>{
               openCafe();
-              for(let n=0;n<11;n++)kitchen.tap();
+              for(let n=0;n<14;n++)kitchen.tap();
               kitchen.game.started=false;
               Object.assign(kitchen.game.guests[i],{id:10,flavors});
               handleEvents();
@@ -63,29 +63,24 @@ with sync_playwright() as p:
             move([cookie,guests[1]])
             if page.is_visible('.pan:enabled'):failures.append((a,b,'split drops',page.inner_text('#guide')))
         print(w, '65 deliveries, failures:',failures,flush=True)
-        # Three continuous return strokes, two pulls and one shared circle.
+        # Three separate transfers and one shared roll.
         page.evaluate("openCafe()")
         def path(selector,coords):
             box=page.locator(selector).bounding_box()
             unit=min(box['width']/580,box['height']/320)
             center,=pos(selector)
             move([dict(x=center['x']+x*unit,y=center['y']+y*unit) for x,y in coords])
-        path('#bench',[(-205,0)]+[(205,0),(-205,0)]*3)
+        circle=[(100*math.cos(i*math.pi/8),100*math.sin(i*math.pi/8)) for i in range(18)]
+        sweep=[(-205,0),(205,0),(-205,0)]
+        path('#mat',circle)
+        for i in range(3):
+            path('#bench',sweep)
+            page.wait_for_selector('#prep[data-roast=crisp]')
+            hit('#board')
         assert page.is_disabled('#prep') and page.locator('#mat .portion').count()==3
-        path('#mat',[(0,0),(-190,0),(190,0)])
-        assert page.is_visible('#board.sealing')
-        target=page.locator('#board').bounding_box()
-        point=dict(x=target['x']+target['width']/2,y=target['y']+target['height']/2)
-        if touch:
-            session.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[point]})
-        else:
-            page.mouse.move(**point);page.mouse.down()
-        page.wait_for_timeout(410)
-        if touch:session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
-        else:page.mouse.up()
-        assert page.get_attribute('#board','data-stage')=='2'
-        assert page.locator('#rollBall .portion').count()==3
-        path('#mat',[(100*math.cos(i*math.pi/8),100*math.sin(i*math.pi/8)) for i in range(18)])
+        path('#mat',circle)
+        assert page.is_visible('#board.plating')
+        hit('.pan[data-slot="0"]')
         assert page.locator('.pan:enabled .tag').all_text_contents()==['명품']*3
         for i in range(3):
             hit(f'.pan[data-slot="{i}"]')
@@ -97,7 +92,10 @@ with sync_playwright() as p:
             hit(f'.guest[data-slot="{i}"]')
             assert page.locator('.pan:enabled').count()==i
             assert page.get_attribute(f'.guest[data-slot="{i}"]','data-mood')=='love'
-            if i==2:path('#bench',[(-205,0),(205,0),(-205,0)])
+            if i==2:
+                path('#mat',circle)
+                path('#bench',sweep)
+                hit('#board')
         assert page.locator('#mat .portion').count()==1
         assert page.inner_text('#cash')=='840점'
         print(w,'three shared rolls, reverse service + fresh portion OK',flush=True)

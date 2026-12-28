@@ -29,6 +29,7 @@ function skillet(){
       line('M-2 -132V-75','#ffcb82',6)+ellipse(1,-139,5,5,'#ffe9be',rim,3)+
       line('M-36 -16Q-35 -50 0 -52Q35 -50 36 -16L40 17Q-2 32 -40 17Z',rim,5,'#eda763')+
       line('M-17 -20v21M0 -25v26M17 -20v21','#974925',6))+
+    group('id="smoke"',line('M177 102q-32 -28 0 -54t0 -58M275 79q-35 -24 0 -52t0 -51M370 100q-28 -24 0 -54t0 -57','#624943',12))+
     arrow(53,160,180)+arrow(520,160,0),'prepArt');
 }
 function cuttingBoard(){
@@ -42,238 +43,244 @@ function portions(count,draw){
   return Array.from({length:count},(_,i)=>{
     const x=(i-(count-1)/2)*145;
     const scale=[0,1,.83,.69][count];
-    return group('class="portion" transform="translate('+x+' 0) scale('+scale+')"',draw);
+    return group('class="portion" transform="translate('+x+' 0) scale('+scale+')"',draw());
   }).join('');
 }
-function stretchArt(n){
-  const filling=ellipse(0,6,83,59,'#82922a',rim,5)+ellipse(0,-4,78,51,'#bece40')+strands(54,61,33);
-  // Each portion sits on its own sheet. As the edges fold in the opening narrows.
-  const sheet=ellipse(0,12,103,92,'#85432f',rim,6)+ellipse(0,2,100,88,'#b96342')+
-    line('M-80 -24Q-63 -62 -25 -68M-10 -70h9','#f49967',8);
-  const folds=line('M-84 -23Q-68 -2 -47 6M-46 -61Q-42 -39 -22 -23M63 -51Q55 -25 34 -18M67 43Q53 19 31 16M-8 73Q-19 44 -7 26','#813c29',7)+
-    line('M-74 -25Q-60 -11 -48 -9M-35 -60L-24 -39M58 46L39 30','#f69561',6);
-  return picture('0 0 580 320',cuttingBoard()+
-    group('transform="translate(290 149)" style="--s0:#87972d;--s1:#d5e765;--s2:#ffd879;--s3:#bdc541"',
-      portions(n,ellipse(0,86,102,22,'#954d333a')+group('class="sheet"',sheet)+
-        group('class="folds" opacity="0"',folds)+group('class="core"',filling)))+
-    group('id="leftPull"',arrow(75,150,180))+
-    group('id="rightPull"',arrow(505,150,0))+
-    group('id="pinch" opacity="0"',arrow(63,150,0)+arrow(517,150,180)),'prepArt');
+const roastName={soft:'덜 익음',crisp:'바삭!',uneven:'고루 저어요',burnt:'탔어요!'};
+function meltingPot(icon=false){
+  let pieces='';
+  for(const [x,y,a] of [[199,128,-21],[284,145,25],[364,114,-7],[233,188,16],[335,186,-12]]){
+    const puff='<rect x="-35" y="-26" width="70" height="55" rx="18" fill="#ffd9b4" stroke="#73381f" stroke-width="5"/>'+
+      '<rect x="-33" y="-26" width="66" height="43" rx="16" fill="#fff6db"/>'+
+      line('M-21 -10q4 -9 15 -7','#fff',7);
+    pieces+=group('transform="translate('+x+' '+y+') rotate('+a+')"',group('class="puff"',puff));
+  }
+  return picture('0 0 580 320',
+    ellipse(290,265,210,33,'#ad5e373b')+
+    line('M116 158H47q-27 5 -14 34l93 9M464 158h69q27 5 14 34l-93 9',rim,7,'#bb5b39')+
+    line('M92 132v65c0 112 396 112 396 0v-65',rim,7,'#e9744b')+
+    line('M119 186q5 42 89 60','#ffba78',12)+
+    ellipse(290,139,199,108,'#ffeecc',rim,6)+ellipse(290,143,179,87,'#773722',rim,6)+
+    ellipse(290,153,168,74,'#a85335')+
+    group('transform="translate(290 151) scale(1 .43)"',group(icon?'':'id="swirl"',
+      line('M-143 0C-126 -163 132 -130 119 -5C106 90 -85 111 -79 0C-71 -79 65 -57 52 0C47 24 11 36 -5 15','#f6b47c',13)+
+      line('M143 19Q118 150 -48 136','#6b3023',13)))+pieces+
+    group(icon?'transform="translate(397 147) rotate(37)"':'id="ladle"',line('M-13 0L-11 -153q9 -24 24 0L14 0',rim,6,'#de8c46')+
+      ellipse(0,0,29,37,'#edab66',rim,6)+ellipse(0,7,19,21,'#9a492a'))+
+    (icon?'':arrow(105,137,-90)+arrow(470,140,90)),icon?'':'prepArt');
 }
-function pressing(){
-  return gesture?.press!==undefined?performance.now()-gesture.press:0;
+const fillings={
+  soft:['#c3c95e','#ffe79e','#fff0ca','#e7ca87'],
+  uneven:['#91a239','#ffda87','#d58d44','#fff2b6'],
+  crisp:['#90b239','#f8d638','#ffef88','#c77622'],
+  burnt:['#63432d','#3b221b','#251a13','#905732']
+};
+function filling(roast){
+  const colors=fillings[roast];
+  return group('style="'+colors.map((c,i)=>'--s'+i+':'+c).join(';')+'"',
+    ellipse(0,4,73,52,colors[0],rim,5)+strands(57,57,33));
 }
-function drawSkin(p){
-  const cfg=counterRules,ms=pressing();
-  const t=Math.min(1,ms/cfg.sealMax);
-  const size=1+(p.left+p.right)*.24*(1-t);
-  const offset=38*(p.right-p.left);
+function doughArt(p){
   const n=p.portions.length;
-  mat.querySelectorAll('.portion').forEach((part,i)=>{
-    // On a crowded board stretch the two outside edges, keeping the fillings centred.
-    const edge=i===0?-p.left:i===n-1?p.right:0;
-    const shift=n===1?offset:(1-t)*edge*24;
-    const stretch=n===1?size:1+Math.abs(shift)/105;
-    const lift=n===1?1:1+.3*(size-1);
-    part.querySelector('.sheet').setAttribute('transform','translate('+shift+' 0) scale('+stretch+' '+lift+')');
-    part.querySelector('.core').setAttribute('transform','scale('+(1-.95*t)+')');
-    part.querySelector('.folds').setAttribute('opacity',t*1.5);
-  });
-  $('leftPull').style.opacity=p.sealing||p.left>=1?0:1;
-  $('rightPull').style.opacity=p.sealing||p.right>=1?0:1;
-  $('pinch').style.opacity=p.sealing&&!ms?1:0;
-  if(!p.sealing)return;
-  const good=ms>=cfg.sealMin&&ms<=cfg.sealMax;
-  const label=ms>cfg.sealMax?'너무 얇아요':good?'지금 떼요!':ms?'꾹…':'꾹 눌러 감싸기';
-  const title=board.querySelector('.stationTitle');
-  if(title.textContent!==label)title.textContent=label;
-  board.dataset.pressure=good?'good':ms>cfg.sealMax?'late':'early';
-  board.style.setProperty('--press',Math.min(100,100*ms/cfg.sealDuration)+'%');
-  if(good&&!gesture.cued){gesture.cued=true;sfx('ready')}
-}
-function rollingArt(n){
+  let pieces='';
+  if(!n)pieces=ellipse(290,150,138,91,'#87402b',rim,6)+ellipse(290,142,134,85,'#bb6746')+
+    line('M185 116Q205 76 275 76','#fda976',9)+
+    '<ellipse cx="290" cy="145" rx="74" ry="48" stroke="#ffe699" stroke-width="6" stroke-dasharray="10 14" fill="none"/>'+
+    line('M260 145h60M290 119v52','#ffdf88',10);
+  else{
+    let i=0;
+    pieces=group('transform="translate(290 150)"',portions(n,()=>{
+      const portion=p.portions[i++];
+      return ellipse(0,79,90,21,'#99542055')+
+        group('class="rollSkin"',ellipse(0,6,99,88,'#803920',rim,6)+ellipse(0,-2,92,80,'#b7613e')+
+          line('M-74 -31Q-48 -67 -20 -63M-6 -66h7','#ffab6d',8)+
+          group('class="folds"',line('M-65 -26L-29 -14M-32 -59L-13 -30M55 -42L26 -21M51 39L20 12M-20 63L-9 23','#843d26',7))+
+          group('class="seam"',filling(portion.roast)));
+    }));
+  }
   return picture('0 0 580 320',cuttingBoard()+
-    '<circle cx="290" cy="154" r="117" fill="none" stroke="#bb7544" stroke-width="6" stroke-dasharray="5 16"/>'+
-    '<circle id="trail" cx="290" cy="154" r="117" pathLength="1" fill="none" stroke="#fff6be" stroke-width="9" transform="rotate(-90 290 154)"/>'+
-    group('class="cue"',arrow(407,154,90)+arrow(173,154,-90))+
-    group('id="rollBall"',portions(n,ellipse(0,60,83,23,'#99542055')+
-      group('class="rollSkin"',ellipse(0,0,82,76,'#88402e',rim,6)+ellipse(0,-7,77,65,'#bb6845')+
-        line('M-60 -30Q-48 -53 -26 -56M-14 -58h6','#fda976',9)+
-        line('M-43 20Q0 48 51 7','#a74d35',6)+
-        group('class="seam"',ellipse(0,0,58,48,'#a8bc38','#753b23',5)+
-          group('style="--s0:#93a629;--s1:#ffec8b;--s2:#c0d544;--s3:#efb84c"',strands(38,37,28)))))),'prepArt');
+    (n&&!p.ready?'<circle id="trail" cx="290" cy="152" r="114" pathLength="1" fill="none" stroke="#fff3bc" stroke-width="10" transform="rotate(-90 290 152)"/>':'')+
+    group('id="rollBall"',pieces)+
+    (n&&!p.ready?arrow(60,154,-90)+arrow(520,154,90):''),'prepArt');
 }
 bench.innerHTML=skillet();
 let gesture=null;
-function drawPrep(p){
-  const {stage,progress:t}=p;
-  const button=stage?board:prep;
-  button.querySelector('.meter i').style.transform='scaleX('+t+')';
-  const pos=gesture?.task===p&&gesture.stage===stage?gesture:null;
-  if(stage===0){
-    const x=pos?Math.min(1,Math.max(-1,(pos.x-290)/175)):Math.sin(t*Math.PI*3)*.72;
-    const y=pos?Math.min(196,Math.max(112,pos.y)):166;
-    $('spatula').setAttribute('transform','translate('+(280+145*x)+' '+y+') rotate('+(31+x*17)+')');
-    $('shreds').setAttribute('transform','translate('+(280+18*x)+' 149) skewX('+(-x*12)+')');
-    const hue=46-t*20;
-    for(let i=0;i<4;i++)$('shreds').style.setProperty('--s'+i,'hsl('+hue+' 91% '+(70+i*6-t*26)+'%)');
-  }else if(stage===1){
-    drawSkin(p);
-  }else{
-    const angle=pos?Math.atan2(pos.y-154,pos.x-290):t*2*Math.PI;
-    $('rollBall').setAttribute('transform','translate('+(290+Math.cos(angle)*42)+' '+(154+Math.sin(angle)*30)+')');
-    mat.querySelectorAll('.rollSkin').forEach(el=>el.setAttribute('transform','rotate('+(angle*57.296)+') scale('+(1.15-t*.15)+' '+(.85+t*.15)+')'));
-    mat.querySelectorAll('.seam').forEach(el=>el.setAttribute('transform','scale('+((1-t)*(p.chewy ? .25 : .78))+')'));
-    $('trail').setAttribute('stroke-dasharray',t+' 1');
+const {toastMin,toastMax,toastScale}=counterRules;
+prep.style.setProperty('--from',100*toastMin/toastScale+'%');
+prep.style.setProperty('--to',100*toastMax/toastScale+'%');
+function stationLabel(button,text){
+  const title=button.querySelector('.stationTitle');
+  if(title.textContent!==text){title.textContent=text;button.setAttribute('aria-label',text)}
+}
+function drawPan(p){
+  const pos=gesture?.task===p?gesture:null;
+  const ms=p.heatMs;
+  const result=p.hot?kitchen.roast():'idle';
+  const t=Math.min(1,ms/toastScale);
+  const color=result==='burnt'?'burnt':ms>=toastMin?'crisp':'soft';
+  const x=pos?Math.min(1,Math.max(-1,(pos.x-290)/175)):Math.sin(p.progress*Math.PI*3)*.7;
+  const y=pos?Math.min(196,Math.max(112,pos.y)):166;
+  $('spatula').setAttribute('transform','translate('+(280+145*x)+' '+y+') rotate('+(31+x*17)+')');
+  $('shreds').setAttribute('transform','translate('+(280+20*x)+' 149) skewX('+(-x*14)+')');
+  for(let i=0;i<4;i++)$('shreds').style.setProperty('--s'+i,color==='burnt'?fillings.burnt[i]:
+    'hsl('+(49-t*36)+' 89% '+(72+i*6-t*48)+'%)');
+  prep.style.setProperty('--press',100*t+'%');
+  if(prep.dataset.roast!==result){
+    prep.dataset.roast=result;
+    if(pos?.look&&!$('carry').hidden&&p.hot){
+      $('carry').innerHTML=picture('-85 -64 170 128',filling(result),'cookie');
+      pos.look=result;
+    }
+    stationLabel(prep,!p.hot?'카다이프 볶기':result==='crisp'?'지금 옮겨요!':roastName[result]);
+    if(result==='crisp')sfx('ready');
+    if(result==='burnt')sfx('burn');
+  }
+}
+function drawBoard(p){
+  const t=p.progress;
+  const pos=gesture?.task===p&&gesture.stage===p.stage?gesture:null;
+  const angle=pos?Math.atan2(pos.y-150,pos.x-290):t*2*Math.PI;
+  board.querySelector('.meter i').style.transform='scaleX('+t+')';
+  if(p.stage===1){
+    $('ladle').setAttribute('transform','translate('+(290+Math.cos(angle)*116)+' '+(147+Math.sin(angle)*54)+') rotate(37)');
+    $('swirl').setAttribute('transform','rotate('+(angle*57.296)+')');
+    mat.querySelectorAll('.puff').forEach((el,i)=>el.setAttribute('transform','scale('+Math.max(0,1-t*(1.03+i*.14))+')'));
+  }else if(p.portions.length){
+    const d=Math.sin(Math.PI*t);
+    $('rollBall').setAttribute('transform','translate('+(Math.cos(angle)*26*d)+' '+(Math.sin(angle)*28*d)+')');
+    mat.querySelectorAll('.rollSkin').forEach(el=>el.setAttribute('transform','rotate('+(t*360)+') scale('+(1-.14*t)+' '+(1-.09*t)+')'));
+    mat.querySelectorAll('.seam').forEach(el=>el.setAttribute('transform','scale('+Math.max(0,1-t*1.15)+')'));
+    mat.querySelectorAll('.folds').forEach(el=>el.setAttribute('opacity',Math.sin(Math.PI*t)));
+    if(!p.ready)$('trail').setAttribute('stroke-dasharray',t+' 1');
   }
 }
 function renderStations(g){
-  const p=g.board,n=p?.portions.length||0;
-  const stage=p?.stage||0;
-  const key=g.batches+'-'+stage+'-'+n;
-  if(board.dataset.key!==key){
+  const p=g.board,n=p.portions.length;
+  const key=[g.batches,p.stage,p.ready,...p.portions.map(v=>v.roast)].join('-');
+  const fresh=board.dataset.key!==key;
+  if(fresh){
     board.dataset.key=key;
-    board.dataset.stage=stage;
-    mat.innerHTML=stage===2?rollingArt(n):stage===1?stretchArt(n):picture('0 0 580 320',
-      cuttingBoard()+'<circle cx="290" cy="150" r="84" fill="none" stroke="#c08047" stroke-width="6" stroke-dasharray="6 17"/>'+
-      line('M278 117Q317 117 318 153Q316 187 281 183Q253 181 257 150Q260 129 282 134Q297 137 296 153','#c08047',7),'prepArt');
-    const title=stage?(stage===1?'피 늘리기':'굴리기')+' · '+n+'알':'피 늘리기 · 굴리기';
-    board.querySelector('.stationTitle').textContent=title;
-    board.setAttribute('aria-label',title);
-    if(!p)board.querySelector('.meter i').style.transform='scaleX(0)';
+    board.dataset.stage=p.stage;
+    board.classList.toggle('plating',p.ready);
+    mat.innerHTML=p.stage===1?meltingPot():doughArt(p);
+    stationLabel(board,p.stage===1?'마시멜로 녹이기':p.ready?'접시에 옮겨요':!n?'속 넣기':'굴리기 · '+n+'알');
   }
   prep.disabled=!g.canCook;
-  board.disabled=!p||!!g.fever||n+g.tray.filter(Boolean).length>3;
-  if(prep.dataset.progress!==String(g.fire.progress)){
-    prep.dataset.progress=g.fire.progress;
-    drawPrep(g.fire);
-  }
-  if(board.classList.contains('sealing')!==!!p?.sealing){
-    board.classList.toggle('sealing',!!p?.sealing);
-    if(p?.sealing){
-      const {sealMin,sealMax,sealDuration}=counterRules;
-      board.style.setProperty('--from',100*sealMin/sealDuration+'%');
-      board.style.setProperty('--to',100*sealMax/sealDuration+'%');
-      board.setAttribute('aria-label','도마를 꾹 누르고 초록 구간에서 손 떼기');
-    }
-  }
-  const progress=key+'-'+p?.progress;
-  if(p?.sealing&&gesture?.press!==undefined)drawSkin(p);
-  if(p&&board.dataset.progress!==progress){
-    board.dataset.progress=progress;
-    drawPrep(p);
+  board.disabled=!!g.fever||n+g.tray.filter(Boolean).length>3||g.tray.every(Boolean);
+  if(g.fire.hot||prep.dataset.roast!=='idle')drawPan(g.fire);
+  if(fresh||board.dataset.progress!==String(p.progress)){
+    board.dataset.progress=p.progress;
+    drawBoard(p);
   }
 }
 function prepGuide(g){
-  const p=g.prep;
-  if(p.stage===0)return '팬을 좌우로 쓸어 한 알 볶아요';
-  if(p.stage===1){
-    if(p.sealing)return '도마를 꾹 누르고 초록에서 떼요';
-    if(p.left>=1)return '오른쪽으로 피를 쭉 당겨요!';
-    if(p.right>=1)return '왼쪽으로 피를 쭉 당겨요!';
-    return g.canCook?'더 볶거나 도마에서 피를 양쪽으로 쭉!':'도마에서 피를 양쪽으로 늘려요';
+  const p=g.board;
+  if(p.stage===1)return '냄비에 원을 그려 피를 녹여요';
+  if(g.fire.hot){
+    const r=kitchen.roast();
+    if(r==='burnt')return '탔어요! 도마에 옮겨 다음 알을 준비해요';
+    if(r==='crisp')return '바삭해요! 팬에서 도마로 끌어 주세요';
+    return '팬을 넓게 저어 노릇해지면 도마로!';
   }
-  return (p.portions.length===1?'동글동글! ':p.portions.length+'알을 함께! ')+'도마에 원을 그려요';
+  if(p.ready)return '다 굴렸어요! 빈 접시로 끌어 놓아요';
+  if(!p.portions.length)return '팬을 저어 노릇해지면 도마로 옮겨요';
+  return g.canCook?'더 볶거나 도마에 원을 그려요':p.portions.length+'알을 함께! 도마에 원을 그려요';
 }
 function point(e,stage){
   const box=(stage?mat:bench).firstElementChild.getBoundingClientRect();
   const scale=Math.min(box.width/580,box.height/320);
   return {x:290+(e.clientX-box.left-box.width/2)/scale,y:160+(e.clientY-box.top-box.height/2)/scale};
 }
-function tapPrep(stage=kitchen.game.prep.stage){
+function tapPrep(stage){
   if(state.view!=='cafe'||state.paused||dragging)return;
   kitchen.tap(stage);sfx('take');handleEvents();
 }
-// Two pointers may stretch one sheet. No other task shares this gesture.
 function cancelPrep(){
   gesture=null;
-  if(kitchen?.game.board?.sealing)drawSkin(kitchen.game.board);
+  $('carry').classList.remove('batch');
+  board.classList.remove('receiving');
+  controls[2].forEach(b=>b.classList.remove('receiving'));
+  if(!dragging)$('carry').hidden=true;
 }
-function finger(e,p){
-  return {id:e.pointerId,task:p,stage:p.stage,...point(e,p.stage),pull:0,moved:false,
-    startX:e.clientX,startY:e.clientY,mark:Math.floor(p.progress*4)};
+function inside(btn,e){
+  const r=btn.getBoundingClientRect();
+  return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
 }
 function startPrep(e){
-  if(e.button!==0||dragging||state.paused||this.disabled)return;
+  if(e.button!==0||gesture||dragging||state.paused||this.disabled||kitchen.game.lock)return;
   const p=this===prep?kitchen.game.fire:kitchen.game.board;
-  if(!p)return;
-  if(gesture){
-    if(p.stage!==1||p.sealing||gesture.task!==p||gesture.second||gesture.id===e.pointerId)return;
-    gesture.second=finger(e,p);
-    gesture.paired=gesture.second.paired=true;
-  }else{
-    gesture=finger(e,p);
-    if(p.sealing){
-      gesture.press=performance.now();
-      tipLeft=0;
-      sfx('stretch');
-    }
-  }
+  const {x,y}=point(e,p.stage);
+  gesture={id:e.pointerId,task:p,stage:p.stage,x,y,min:x,max:x,moved:false,
+    startX:e.clientX,startY:e.clientY,mark:Math.floor(p.progress*4)};
+  tipLeft=0;
+  if(this===prep){kitchen.ignite();sfx('cook')}
   this.setPointerCapture(e.pointerId);
 }
-function activeFinger(e){
-  if(gesture?.id===e.pointerId)return gesture;
-  if(gesture?.second?.id===e.pointerId)return gesture.second;
+function transfer(e,g){
+  const ghost=$('carry');
+  const fire=g.stage===0;
+  const look=fire?kitchen.roast():'cookie';
+  if(g.look!==look){
+    if(fire)ghost.innerHTML=picture('-85 -64 170 128',filling(look),'cookie');
+    else{
+      const items=g.task.portions;
+      ghost.innerHTML=items.map(v=>cookieImage(5,-1,true,null,v.roast)).join('');
+      ghost.style.setProperty('--count',items.length);
+      ghost.classList.add('batch');
+    }
+    g.look=look;
+  }
+  ghost.hidden=false;
+  ghost.classList.remove('extra');
+  ghost.style.transform='translate3d('+e.clientX+'px,'+e.clientY+'px,0) translate(-50%,-80%)';
+  if(fire)board.classList.toggle('receiving',inside(board,e));
+  else controls[2].forEach((b,i)=>b.classList.toggle('receiving',!kitchen.game.tray[i]&&inside(b,e)));
 }
 function movePrep(e){
-  const g=activeFinger(e);
-  if(!g||state.paused||!kitchen||g.press!==undefined)return;
+  const g=gesture;
+  if(!g||g.id!==e.pointerId||state.paused)return;
   const p=g.task;
-  if(g.stage!==p.stage||p.sealing||p!==(g.stage?kitchen.game.board:kitchen.game.fire))return;
-  const {x,y}=point(e,g.stage),dx=x-g.x,dy=y-g.y;
+  if(g.stage!==p.stage)return;
+  const {x,y}=point(e,g.stage);
   if(!g.moved&&Math.hypot(e.clientX-g.startX,e.clientY-g.startY)<(e.pointerType==='touch'?6:3))return;
-  // A continuous sweep starts the next portion only on the return stroke.
-  if(g.finishedDirection){
-    if(dx*g.finishedDirection>=0){g.x=x;return}
-    g.finishedDirection=0;
-  }
   g.moved=true;
-  if(p.stage===0)kitchen.work(0,Math.abs(dx)/730,null,{min:Math.min(x,g.x),max:Math.max(x,g.x)});
-  else if(p.stage===1){
-    // Pull outwards from the centre. A sweep back through the centre can stretch both ends.
-    const right=dx>0;
-    const dist=right?Math.max(0,x-Math.max(290,g.x)):Math.max(0,Math.min(290,g.x)-x);
-    if(dx&&right!==g.right){g.pull=0;g.right=right}
-    g.pull+=dist;
-    const reach=g.paired?80:126;
-    kitchen.work(1,dist/reach,right?'right':'left',{length:g.pull*126/reach});
-  }else{
-    const a=Math.atan2(g.y-154,g.x-290),b=Math.atan2(y-154,x-290);
+  if(g.stage===0){
+    if(inside(prep,e)){
+      g.min=Math.min(g.min,x);g.max=Math.max(g.max,x);
+      kitchen.work(0,Math.abs(x-g.x)/730,g);
+      $('carry').hidden=true;board.classList.remove('receiving');
+    }else transfer(e,g);
+  }else if(p.ready)transfer(e,g);
+  else if(p.stage===1||p.portions.length&&!kitchen.game.fire.hot){
+    const a=Math.atan2(g.y-150,g.x-290),b=Math.atan2(y-150,x-290);
     const rotation=Math.atan2(Math.sin(b-a),Math.cos(b-a));
-    const arc=Math.abs(rotation);
-    if(Math.hypot(x-290,y-154)>33&&Math.hypot(g.x-290,g.y-154)>33&&arc<2.2)
-      kitchen.work(2,arc/(Math.PI*1.75),null,{radius:Math.hypot(x-290,y-154),clockwise:rotation>0});
+    const arc=Math.abs(rotation),radius=Math.hypot(x-290,y-150);
+    if(radius>30&&Math.hypot(g.x-290,g.y-150)>30&&arc<2.2)
+      kitchen.work(p.stage,arc/(Math.PI*1.75),{radius,clockwise:rotation>0});
+    else if(p.stage===1)kitchen.work(1,Math.abs(x-g.x)/1150);
   }
   g.x=x;g.y=y;
-  if(!p.sealing&&g.stage===p.stage&&p===(g.stage?kitchen.game.board:kitchen.game.fire)){
-    const mark=Math.floor(p.progress*4);
-    if(mark!==g.mark){sfx(['cook','stretch','roll'][g.stage]);g.mark=mark}
-    drawPrep(p);
-  }else{
-    handleEvents();
-    if(!g.stage&&kitchen.game.canCook){
-      g.task=kitchen.game.fire;
-      g.finishedDirection=Math.sign(dx);
-      g.mark=0;
-    }
-  }
+  if(kitchen.events.length)handleEvents();
+  if(g.stage!==p.stage)return;
+  const mark=Math.floor(p.progress*4);
+  if(mark!==g.mark){sfx(['cook','stretch','roll'][g.stage]);g.mark=mark}
+  if(g.stage===0)drawPan(p);else if(!p.ready)drawBoard(p);
 }
 for(const station of [prep,board]){
   station.onpointerdown=startPrep;
   station.onpointermove=movePrep;
   station.onpointerup=e=>{
-    const g=activeFinger(e);
-    if(!g)return;
+    if(gesture?.id!==e.pointerId)return;
     movePrep(e);
-    const ms=pressing();
-    if(gesture===g)gesture=g.second||null;
-    else gesture.second=null;
-    if(g.press!==undefined){
-      if(ms<140&&g.task.taps===2)kitchen.tap(1);
-      else kitchen.seal(ms);
-      handleEvents();
-    }else if(!g.moved&&!g.paired)tapPrep(g.stage);
+    const g=gesture;
+    cancelPrep();
+    if(g.stage===0&&inside(board,e))kitchen.finishPan();
+    else if(g.task.ready&&g.stage===2){
+      const slot=controls[2].findIndex(b=>inside(b,e));
+      if(slot!==-1)kitchen.place(slot);
+    }else if(!g.moved)kitchen.tap(g.stage);
+    handleEvents();
   };
-  station.onpointercancel=station.onlostpointercapture=e=>{if(activeFinger(e))cancelPrep()};
-  station.onclick=e=>{if(!e.detail)tapPrep(station===prep?0:kitchen.game.board?.stage)};
+  station.onpointercancel=station.onlostpointercapture=e=>{if(gesture?.id===e.pointerId)cancelPrep()};
+  station.onclick=e=>{if(!e.detail)tapPrep(station===prep?0:kitchen.game.board.stage)};
 }

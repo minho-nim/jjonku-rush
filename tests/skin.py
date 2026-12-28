@@ -1,4 +1,4 @@
-"""Touch-only stretch, interruption, pressure and customer feedback at phone sizes."""
+"""Touch-only melting, roasting, manual transfers and customer feedback at phone sizes."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import math,sys
@@ -29,44 +29,60 @@ with sync_playwright() as pw:
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
             assert not errors,errors
         pan=coords('#bench')
-        touch('Start',pan(-205))
-        for _ in range(3):
-            touch('Move',pan(205))
-            touch('Move',pan(-205))
-        touch('End')
-        assert p.locator('#mat .portion').count()==3
         mat=coords('#mat')
-        touch('Start',mat(-60),mat(60))
-        for x in [90,120,166]:touch('Move',mat(-x),mat(x))
-        touch('End')
-        assert p.is_visible('#board.sealing')
-        shot('wrap')
-        touch('Start',mat(0))
-        p.wait_for_timeout(150)
-        touch('Cancel')
-        assert p.is_visible('#board.sealing')
-        assert p.inner_text('#board .stationTitle')=='꾹 눌러 감싸기'
-        touch('Start',mat(0))
-        p.wait_for_timeout(345)
-        assert p.get_attribute('#board','data-pressure')=='good'
-        shot('green')
-        touch('End')
+        plate=coords('.pan[data-slot="0"]')
+        def circle():
+            touch('Start',mat(104))
+            for i in range(1,18):
+                a=math.pi*i/8
+                touch('Move',mat(104*math.cos(a),104*math.sin(a)))
+            touch('End')
+        def move(source,target):
+            touch('Start',source)
+            touch('Move',target)
+            touch('End')
+        assert p.is_disabled('#prep')
+        shot('pot')
+        circle()
+        assert p.is_enabled('#prep')
         assert p.get_attribute('#board','data-stage')=='2'
-        assert '쫀득' in p.inner_text('#guide')
-        touch('Start',mat(100))
-        for i in range(1,18):
-            a=math.pi*i/8
-            touch('Move',mat(100*math.cos(a),100*math.sin(a)))
-        touch('End')
-        assert p.locator('.pan .tag').all_text_contents()==['명품']*3,p.inner_text('#panRow')
+        move(pan(-190),mat(0))
+        assert p.locator('#mat .portion').count()==1
+        touch('Start',pan(-195))
+        touch('Move',pan(195))
+        touch('Cancel')
+        p.wait_for_selector('#prep[data-roast=crisp]')
+        move(pan(0),mat(0))
+        assert p.locator('#mat .portion').count()==2
+        move(pan(0),plate(0))
+        p.wait_for_selector('#prep[data-roast=burnt]')
+        assert p.locator('#mat .portion').count()==2
+        shot('burn')
+        move(pan(0),mat(0))
+        assert p.is_disabled('#prep')
+        assert p.locator('#mat .portion').count()==3
+        shot('mixed')
+        circle()
+        assert p.is_visible('#board.plating')
+        move(mat(0),pan(0))
+        assert p.is_visible('#board.plating')
+        assert p.locator('.pan.vacant').count()==3
+        move(mat(0),plate(0))
+        assert p.locator('.pan .tag').all_text_contents()==['우수','명품','탄 맛'],p.inner_text('#panRow')
+        shot('tray')
         for idx in range(3):
             p.locator('.pan').nth(idx).tap()
             p.locator('.bowl').nth(idx).tap()
-        shot('tray')
         p.locator('.pan').nth(1).tap()
         p.locator('.guest').nth(1).tap()
         assert p.locator('.guest').nth(1).get_attribute('data-mood')=='love'
         assert p.locator('.pan:enabled .tag').all_text_contents()==['코코아','말차']
+        p.locator('.guest').first.tap()
+        assert p.locator('.guest strong').first.inner_text()=='아직 눅눅해요'
+        p.locator('.guest').nth(2).tap()
+        assert p.locator('.guest').nth(2).locator('strong').inner_text()=='탄 맛이 나요…'
+        shot('served')
+        p.wait_for_timeout(1250)
         p.evaluate("""()=>{
           const g=kitchen.game;
           g.heat=4;g.box={flavors:[1,1,3],active:false,time:4000};
@@ -84,6 +100,6 @@ with sync_playwright() as pw:
         p.tap('#box')
         assert p.is_visible('#box.accepted')
         assert not errors,errors
-        print(w,'OK: pinch, cancel, seal, 3 on tray, serve, hit areas',flush=True)
+        print(w,'OK: melt, mixed batch, cancel, missed drop, serve, hit areas',flush=True)
         p.close()
     browser.close()
