@@ -47,6 +47,9 @@ for file in ('style.css','prep.js','prep.css','config.js','game.js','effects.js'
     html=html.replace('@@'+file,(src/file).read_text())
 subprocess.run(['pyftsubset','src/Jua.ttf','--text='+''.join(sorted(set(html)))+'0123456789','--flavor=woff','--output-file=artifacts/jua.woff'],check=True)
 html=html.replace('@@font',uri(Path('artifacts/jua.woff').read_bytes(),'font/woff'))
+html=html.replace('@@icon.png',uri((src/'icon.png').read_bytes(),'image/png'))
+for folder in (out,Path('dist')):
+    (folder/'apple-touch-icon.png').write_bytes((src/'apple-touch-icon.png').read_bytes())
 for file in src.glob('*.svg'):
     art=file.read_text()
     if file.stem=='hero':

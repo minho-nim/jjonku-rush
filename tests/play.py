@@ -1,7 +1,7 @@
 """Check the single entry point, instructions, HUD, keyboard and restart at common sizes."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import sys,json
+import sys,json,base64
 version="v"+json.loads(Path("version.json").read_text())["version"]
 
 out=Path('artifacts/layout')
@@ -16,6 +16,11 @@ with sync_playwright() as p:
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(url)
         page.evaluate('document.fonts.ready')
+        if w==320:
+            icon=page.locator('link[rel="icon"]').get_attribute('href')
+            assert icon=='data:image/png;base64,'+base64.b64encode(Path('src/icon.png').read_bytes()).decode()
+            touch=page.locator('link[rel="apple-touch-icon"]').evaluate('el=>el.href')
+            assert page.request.get(touch).body()==Path('src/apple-touch-icon.png').read_bytes()
         def check(scene,*selectors):
             page.screenshot(path=out/f'{w}-{scene}.png')
             assert not errors,errors
