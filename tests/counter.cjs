@@ -1,0 +1,79 @@
+// Pure simulation. The UI tests exercise the same rules in the standalone HTML.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const make=vm.runInNewContext(['src/config.js','src/counter.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')+'\nmakeCounter');
+{
+  const c=make(),g=c.game;
+  c.advance(60000);
+  assert.equal(g.left,60000);
+  c.pan(1);c.dip(0);c.serve(1);c.dip(1);c.serve(1);
+  assert.equal(g.score,0);
+  c.advance(420);c.dip(1);c.serve(1);
+  assert.equal(g.score,150);
+  c.pan(0);c.pan(2);c.advance(2299);
+  assert.equal(g.pans[2].state,'cooking');
+  c.advance(1);c.pan(0);c.advance(4450);
+  assert.equal(g.pans[2].state,'burnt');
+  assert.equal(g.pans[0].state,'gold');
+  assert.equal(g.chain,0);
+  c.pan(2);assert.equal(g.pans[2].state,'cooking');
+  c.advance(23000);
+  assert.equal(g.lives,0);
+  assert(g.ended);
+  c.pan(1);c.pack();assert.equal(g.hand,null);
+}
+{
+  const c=make(()=>0),g=c.game;
+  c.pan(1);c.dip(1);c.serve(1);
+  for(const i of [0,1,2])c.pan(i);
+  c.advance(2300);
+  for(const i of [0,1,2]){c.pan(i);c.dip(g.guests[i].flavors[0]);c.serve(i)}
+  assert.equal(g.fever,6000);
+  c.advance(1150);
+  const j=g.guests.findIndex(v=>v.flavors.length===2);
+  const points=g.score;
+  c.pan(1);
+  const pair=[...g.guests[j].flavors].reverse();
+  c.dip(pair[0],true);
+  if(Math.abs(pair[0]-pair[1])===2)c.dip(1,true);
+  c.dip(pair[1],true);c.serve(j);
+  assert.equal(g.specials,1);
+  assert.equal(g.score-points,580);
+  assert(g.pans.every(p=>p.state==='gold'));
+}
+const combos=new Set(),times=new Set();
+for(let seed=0;seed<100;seed++){
+  let n=seed;
+  const c=make(()=>((n=(1664525*n+1013904223)>>>0)/4294967296)),g=c.game;
+  c.pan(1);c.dip(1);c.serve(1);
+  // Isolate the timed offers from walk-outs; these are checked separately above.
+  for(const guest of g.guests){guest.wait=guest.total=90000;guest.away=0}
+  for(const start of [17000,40000]){
+    while(!g.box&&!g.ended)c.advance(50);
+    const when=60000-g.left;
+    assert(when>=start&&when<=start+4000);
+    times.add(when);
+    const flavors=[...g.box.flavors];
+    combos.add(flavors.join(''));
+    assert.equal(new Set(flavors).size,2);
+    const before=g.score;
+    const chain=g.chain;
+    switch(seed%3){
+      case 0:c.advance(4000);assert.equal(g.chain,chain);break;
+      case 1:c.pack();c.advance(8000);assert.equal(g.chain,0);assert.equal(g.score,before);break;
+      case 2:
+        c.pack();
+        for(let i=0;i<3;i++)c.pan(i);
+        c.advance(2300);
+        for(let i=0;i<3;i++){c.pan(i);c.dip(flavors.pop());c.pack()}
+        assert.equal(g.score,before+900);break;
+    }
+    assert.equal(g.box,null);
+  }
+  c.advance(g.left);
+  assert(g.ended&&g.left===0);
+  assert.equal(c.events.filter(e=>e.type==='offer').length,2);
+}
+assert.equal(combos.size,6);assert(times.size>10);
+console.log('OK: concurrent baking, recovery, fever, half-and-half, 100 rounds with two timed offers and all six box recipes');

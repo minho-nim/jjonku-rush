@@ -1,0 +1,83 @@
+const rim='#552e20';
+const group=(attrs,content)=>'<g '+attrs+'>'+content+'</g>';
+const ellipse=(x,y,rx,ry,c,s='none',w=4)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" stroke="${s}" stroke-width="${w}"/>`;
+const line=(d,c,w=4,f='none')=>`<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${w}"/>`;
+// The serving counter uses separate little illustrations so each pan and guest
+// can change expression or temperature independently.
+const picture=(box,content,cls='')=>`<svg aria-hidden="true" class="${cls}" viewBox="${box}" stroke-linecap="round" stroke-linejoin="round">${content}</svg>`;
+const cafeColors=['#985033','#fa8e9f','#9fbe46','#bb643e','#372a29'];
+const cafeShade=['#65301d','#c45267','#648125','#7e3d24','#211416'];
+const cafeLight=['#e79959','#ffe0cb','#e2f889','#ffc178','#817472'];
+function cookieImage(f=3,second=-1,expression=true){
+  const c=cafeColors[f],dark=cafeShade[f];
+  let art=ellipse(50,53,44,38,dark,rim,4)+ellipse(50,48,42,34,c);
+  if(second>=0){
+    art+=line('M50 15C77 15 91 32 92 51Q87 78 52 82Q40 68 52 52T50 15Z','none',0,cafeColors[second]);
+  }
+  for(let j=0;j<21;j++){
+    const a=j*2.4;
+    const x=50+Math.round(Math.sin(a)*(j%3?36:29)),y=48+Math.round(Math.cos(a)*(j%3?29:23));
+    art+=ellipse(x,y,2.2,1.8,j%3?cafeShade[x>50&&second>=0?second:f]:cafeLight[f]);
+  }
+  art+=line('M22 37Q26 29 36 26M43 24h1',cafeLight[f],4);
+  if(expression)art+=ellipse(34,49,4,5,rim)+ellipse(66,49,4,5,rim)+ellipse(24,58,7,4,'#ff997f')+ellipse(76,58,7,4,'#ff997f')+line('M44 54q6 8 12 0',rim,3);
+  return picture('0 0 100 100',art,'cookie');
+}
+function guestImage(animal){
+  const c=['#fff8ec','#e4a26b','#ffbb74','#faf1d4','#f5a9a4'][animal];
+  const cheek='#fe978a',cream='#fff2da',outline='#673822';
+  const e=(x,y,a,b,col)=>ellipse(x,y,a,b,col,outline,4);
+  let ears='';
+  for(const side of [1,-1]){
+    const ear=[
+      e(45,37,15,34,c)+ellipse(45,33,7,21,'#ffb6a7'),
+      e(38,49,20,19,c)+ellipse(37,47,11,10,'#a76237'),
+      line('M25 71L24 25Q26 15 65 46',outline,4,c)+line('M33 53L34 34L49 46','none',0,cheek),
+      e(36,50,21,22,'#694637'),
+      e(35,45,18,23,c)+ellipse(35,46,10,13,'#d27169')
+    ][animal];
+    ears+=group('transform="translate('+(side===1?0:180)+' 0) scale('+side+' 1)"',ear);
+  }
+  let face=ears+e(90,90,70,55,c);
+  if(animal===2)face+=line('M76 40l3 13m11 -14v16m13 -15 -2 13','#c97c3d',6);
+  if(animal===1)face+=ellipse(90,106,27,20,cream);
+  if(animal===3)face+=ellipse(61,86,17,20,'#6e4534')+ellipse(119,86,17,20,'#6e4534');
+  for(const x of [61,119]){
+    face+=group('class="look"',ellipse(x,86,6.7,9,'#452118')+ellipse(x-2,82,2.6,3,'white'));
+    face+=ellipse(x===61?44:136,102,12,7,cheek)+line('M'+(x===61?40:132)+' 100l-2 4m8 -4 -2 4','#ffd9bd',2);
+  }
+  face+=group('class="glad"',line('M79 97Q90 103 101 97Q90 125 79 97Z',rim,3.4,'#ff816d'))+
+    group('class="sad"',line('M80 106Q90 93 100 106M49 68l15 6m67 -6 -15 6',rim,4))+
+    group('class="happy"',line('M51 87q10 -18 20 0M109 87q10 -18 20 0M79 98Q90 124 101 98',rim,4));
+  if(animal===4)face+=e(90,103,19,13,'#f4868b')+ellipse(84,103,2.5,5,rim)+ellipse(96,103,2.5,5,rim);
+  face+=e(42,136,17,12,c)+e(138,136,17,12,c);
+  return picture('0 0 180 154',face,'animal');
+}
+function powderBowl(i){
+  const c=cafeColors[i],light=cafeLight[i],shadow=cafeShade[i];
+  let a=ellipse(100,114,78,11,'#a7583640')+
+    line('M14 54Q20 117 100 117Q180 117 186 54Z',rim,5,'#fff9dd')+
+    line('M28 80Q103 115 172 80Q153 113 100 113Q47 113 28 80Z','none',0,'#efc691')+
+    ellipse(100,52,87,35,'#fffbed',rim,5)+ellipse(100,52,77,27,shadow,rim,3)+
+    line('M25 55Q99 -18 175 55C165 82 41 90 25 55Z',shadow,3,c)+
+    line('M54 41Q74 29 91 29M101 29h4',light,5);
+  for(let n=0;n<42;n++){
+    const x=100+Math.cos(n*2.4)*Math.sqrt(n)*10,y=55+Math.sin(n*2.4)*Math.sqrt(n)*3;
+    a+=ellipse(x,y,n%2+1.5,n%2+1,n%4===0?light:shadow);
+  }
+  return picture('0 0 200 130',a,'dish');
+}
+function stoveImage(){
+  const base=ellipse(116,145,98,17,'#89411f44')+
+    line('M19 96V126Q22 157 116 157T213 126V96Z',rim,5,'#e0765f')+
+    ellipse(116,99,97,40,'#ffbd94',rim,5)+ellipse(116,100,80,31,'#653b2d',rim,4)+
+    ellipse(116,143,14,10,'#fff4de',rim,3)+line('M116 137v5',rim,3);
+  let fire='';
+  for(let x=49;x<200;x+=22)fire+=line(`M${x} 98q-15 18 1 27q18 -7 -1 -27Z`,'#f36729',3,'#ffe466');
+  return picture('0 0 240 166',base+group('class="flame"',fire)+
+    line('M159 51L212 9Q234 -4 236 20L193 72Z',rim,5,'#cf8049')+
+    line('M197 31l18 -13','#ffcf91',5)+ellipse(223,17,5,4,'#fff3c6',rim,2)+
+    line('M14 61Q17 121 116 121Q215 121 218 61Z',rim,5,'#7e6260')+
+    ellipse(116,61,102,47,'#b99a86',rim,5)+ellipse(116,62,93,39,'#453638',rim,3)+
+    line('M42 45Q72 27 108 29','#896f6a',4),'stove');
+}

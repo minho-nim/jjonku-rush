@@ -1,0 +1,188 @@
+/* Serving hatch, powder shelf and three burners */
+#menuButtons #playCafe{font-size:clamp(26px,4.1dvh,56px)}
+main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
+#counter{--board:min(95vw,105dvh);--font:min(3dvh,4.5vw);font-size:var(--font)}
+#counter:before{content:'';position:absolute;top:40%;left:0;right:0;bottom:0;border-top:4px solid #a86038;background:linear-gradient(#ffe2b3 0 2%,#bf7140 2% 2.6%,transparent 2.6%),repeating-linear-gradient(0deg,#eca463 0 3px,transparent 3px 11dvh),linear-gradient(#ffcd90,#ffe4b2 23%,#ffc789 72%,#f9ad70)}
+#counter:after{content:'';position:absolute;inset:65% 0 0;background-color:#fff3d4;background-image:linear-gradient(#f88a7e55 50%,transparent 50%),linear-gradient(90deg,#f88a7e55 50%,transparent 50%);background-size:5dvh 5dvh;border-top:3px solid #ba7544;z-index:0}
+#cafe,#serviceTop,#guide{width:var(--board);position:absolute;left:50%;translate:-50% 0;z-index:1}
+#serviceTop{top:2%;height:9%;display:flex;justify-content:space-around;align-items:center;font-size:1.42em;text-shadow:0 2px #fff1ce}
+#serviceTop>div{width:33%;display:grid;justify-items:center;align-items:center;line-height:1.05}
+#serviceTop #cash{color:#70311a;font-size:1.18em;paint-order:stroke fill;-webkit-text-stroke:.17em #fff4ce;filter:drop-shadow(0 3px #efbc81)}
+#seconds.urgent{color:#c32624}
+#lives{display:flex;gap:.1em}
+#lives svg{width:.74em;height:.67em}
+#lives .lost{opacity:.35;filter:grayscale(1)}
+.powerline,.patience,.heatline{display:block;height:.49em;border:.086em solid var(--ink);overflow:hidden;background:#fff5da;border-radius:2em;position:relative}
+.powerline{width:74%;margin-top:.08em}
+.powerline i,.patience i,.heatline i{position:absolute;inset:0;transform-origin:left;background:#a7d951}
+.powerline i{background:#ff9674}
+.fever .powerline i{background:repeating-linear-gradient(120deg,#ffb83b 0 9px,#ffdf5f 9px 16px)}
+.fever #combo{color:#d44220}
+#cafe{inset-block:0;touch-action:none}
+#cafe>div{display:flex;position:absolute;width:100%;justify-content:space-evenly}
+#guestRow{top:12%;height:30%}
+#bowlRow{top:42.5%;height:21%}
+#panRow{top:65%;height:26%}
+#cafe button{position:relative;display:flex;flex-direction:column;border:0;border-radius:12%;background:none;box-shadow:none;height:100%;width:33.333%;gap:0;padding:0;min-height:0;font:inherit;touch-action:none;scale:1;translate:0 0}
+#cafe button>*{pointer-events:none}
+#cafe button:hover{filter:none}
+#cafe .guest{justify-content:flex-end}
+.visitor{display:flex;height:70%;width:100%;justify-content:center;align-items:end;transform-origin:bottom}
+#cafe .animal{width:96%;height:100%;max-width:25dvh;overflow:visible}
+.ticket{display:flex;align-items:center;justify-content:center;background:#fffbdf;position:relative;min-height:24%;min-width:58%;max-width:98%;border:solid max(2px,.125em) var(--ink);border-radius:1.8em;box-shadow:0 .12em #df9d60;font-size:1.04em;gap:.2em;padding:0 .6em 0 .38em;z-index:2}
+.ticket:before{content:'';width:.55em;height:.55em;position:absolute;bottom:-.35em;left:60%;rotate:45deg;background:inherit;border-right:inherit;border-bottom:inherit}
+.ticket.special{background:#fff095;padding-inline:.3em;gap:0}
+.ticket .cookie{width:min(5.7dvh,9vw);height:min(5.7dvh,9vw)}
+.ticket.special span{display:none}
+.ticket.special b{margin:0 .13em;font-weight:400}
+.patience{height:5.7%;width:71%;font-size:.95em;flex:none;box-shadow:0 .08em #ffdd9c;margin-top:-.12em}
+.impatient .patience i{background:#f55d48}
+.impatient .ticket{background:#ffccaf}
+.animal .happy,.animal .sad,.impatient .glad,.served .glad,.served .look,.leaving .glad,.leaving .ticket,.served .ticket,.leaving .patience,.served .patience{display:none}
+.impatient .sad,.leaving .sad,.served .happy{display:block}
+.served .visitor{animation:thank .43s ease-in-out 2 alternate}
+.leaving .visitor{animation:depart .75s ease-in forwards}
+.aim .visitor{scale:1.06;filter:drop-shadow(0 0 .18em #fff)}
+#cafe .dish{width:88%;height:73%;overflow:visible;filter:drop-shadow(0 3px #ad5d2b40)}
+.bowlLabel,.tag{font-size:1em;padding:.08em .52em;color:#632c16;border:.105em solid #8e4c28;border-radius:1em;background:#fff4d3;line-height:1.12;box-shadow:0 .12em #c37842}
+.bowlLabel{translate:0 -.2em}
+.coated .bowlLabel{background:#ffeb66}
+.coated .dish{scale:1.06;filter:drop-shadow(0 3px #fff8ca)!important}
+#cafe .pan{justify-content:flex-start}
+#cafe .stove{height:79%;width:97%}
+.bake{display:flex;position:absolute;height:56%;width:56%;top:0;left:20.5%;align-items:center;justify-content:center;transform-origin:bottom}
+.bake .cookie{height:100%;width:100%}
+.pan[data-heat="cooking"] .bake{filter:brightness(1.28);animation:bake .65s ease-in-out infinite alternate}
+.pan[data-heat="idle"] .flame,.pan[data-heat="burnt"] .flame,.carried .flame{display:none}
+.pan[data-heat="idle"] .bake:after{content:'+';font-size:2.7em;color:#fff7c4}
+.flame{animation:fire .36s ease infinite alternate}
+.pan[data-heat="gold"] .bake{filter:drop-shadow(0 0 .43em #fff66b)}
+.pan[data-heat="gold"] .tag{background:#ffed61}
+.pan[data-heat="ready"] .tag{background:#c6e779}
+.pan[data-heat="hot"] .tag,.pan[data-heat="burnt"] .tag{background:#ff9587}
+.pan[data-heat="hot"] .bake{animation:sizzle .13s ease infinite alternate}
+.tag{position:absolute;bottom:13%;padding-inline:.68em;white-space:nowrap;font-size:1.02em}
+.heatline{position:absolute;bottom:1%;height:6%;width:66%}
+.heatline i{background:#9bd355}
+[data-heat="cooking"] .heatline i{background:#e58e58}
+[data-heat="gold"] .heatline i{background:#ffe156}
+[data-heat="hot"] .heatline i{background:#ff7963}
+.carried .heatline,[data-heat="idle"] .heatline,[data-heat="burnt"] .heatline{visibility:hidden}
+.carried .bake{translate:0 -8%;scale:1.1;filter:drop-shadow(0 5px #fff6bc)}
+.dragging .carried .bake{opacity:.28}
+#guide{top:93%;font-size:1.06em;line-height:1.2;white-space:nowrap;-webkit-text-stroke:.22em #fff4d4;paint-order:stroke fill;filter:drop-shadow(0 2px #d9805033)}
+#cafe #pathHint{display:none;inset:38% 0 31%;width:100%;pointer-events:none}
+.intro #cafe #pathHint{display:block}
+#pathHint i{position:absolute;left:62%;top:17%;width:.8em;height:.8em;border:solid #733b1a;border-width:.26em .26em 0 0;rotate:-45deg;filter:drop-shadow(0 0 2px #fffbb4);animation:glide .88s ease infinite}
+#pathHint i+i{top:83%;animation-delay:-.3s}
+.intro .pan:nth-child(2) .bake{animation:bake .55s ease-in-out alternate infinite}
+#carry{position:absolute;z-index:6;left:0;top:0;width:min(14dvh,21vw);filter:drop-shadow(0 6px 3px #692b1e55)}
+#flecks{position:absolute;inset:0;z-index:7;overflow:hidden}
+.burst{position:absolute;translate:-50% -40%;white-space:nowrap;line-height:1;font-size:1.32em;color:#fff575;paint-order:stroke fill;-webkit-text-stroke:.23em #693017;filter:drop-shadow(0 4px #743211);animation:floatAway .84s ease-out forwards}
+.burst.bad{color:#ffb7a4}
+#receipt{position:absolute;bottom:29%;width:100%;font-size:min(2.7dvh,4.6vw);paint-order:stroke fill;-webkit-text-stroke:.32em #fff1d5}
+@keyframes glide{0%,100%{translate:0 50%;opacity:.35}50%{translate:0 -35%;opacity:.96}}
+@keyframes floatAway{0%{scale:.65;opacity:0}24%{scale:1.1;opacity:1}78%{opacity:1}100%{opacity:0;transform:translateY(-2em)}}
+@keyframes thank{to{transform:scale(1.06,.91) rotate(5deg)}}
+@keyframes depart{to{opacity:0;transform:translateY(30%)}}
+@keyframes bake{to{scale:1.06 .92}}
+@keyframes fire{to{translate:0 4%}}
+@keyframes sizzle{to{rotate:4deg}}
+@media(max-aspect-ratio:125/100){
+ #serviceTop{width:65vw}
+ main[data-view="cafe"] #full{display:none}
+}
+@media(max-aspect-ratio:3/4){
+ #counter{--board:98vw;--font:min(3.1dvh,4.6vw)}
+ #serviceTop{width:69vw;font-size:1.05em;top:2%}
+ #serviceTop #cash{font-size:1.15em}
+ #serviceTop #lives svg{width:.84em;height:.84em}
+ #cafe .stove{width:100%;height:65%}
+ .bake{top:4%;height:45%}
+ .tag{bottom:20%}
+ .heatline{bottom:8%;height:5.5%}
+ .ticket{font-size:.93em;min-height:19%;padding-inline:.34em}
+ .ticket.special .cookie{width:10vw;height:10vw}
+ .visitor{height:min(66%,30vw)}
+ #guestRow{top:10%;height:31.5%}
+ #guide{top:91%;font-size:.97em}
+ #counter:after{top:63.8%}
+ .burst{font-size:1.08em}
+ #receipt{bottom:28%}
+ #menuButtons #playCafe{font-size:min(8vw,4.2dvh)}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #counter{--board:115dvh;--font:3.7dvh}
+ #serviceTop{font-size:1.15em}
+ #menuButtons #playCafe{font-size:clamp(19px,4.7dvh,28px)}
+ #receipt{bottom:26%}
+ .bowlLabel{font-size:.9em}
+ .ticket{font-size:.92em}
+ .heatline,.patience{border-width:1px}
+}
+#counter.fever:after{background-color:#fff490;background-image:linear-gradient(#ff961a40 50%,transparent 50%),linear-gradient(90deg,#ff961a40 50%,transparent 50%)}
+.fever #combo{animation:flash .48s ease-in-out infinite alternate}
+@keyframes flash{to{scale:1.12;rotate:-4deg}}
+@media(min-aspect-ratio:11/10){
+ [data-view="result"] #hero{width:59dvh;top:26%}
+}
+
+#cafe button:focus-visible{outline-offset:-.35em;outline-width:3px}
+@media(max-height:680px){
+ dialog[data-mode="help"]{padding-block:24px 12px}
+ dialog[data-mode="help"] h2{font-size:24px}
+ dialog[data-mode="help"] ol{margin:.45em 0;line-height:1.22}
+ dialog[data-mode="help"] p{margin:6px 0 0;padding-top:6px;font-size:14px}
+ dialog[data-mode="help"] button{margin-top:6px;min-height:44px;height:44px;font-size:21px}
+ #version{font-size:14px;margin-top:5px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ dialog[data-mode="help"]{width:min(93vw,710px);padding-inline:13px}
+ dialog[data-mode="help"] ol{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+ dialog[data-mode="help"] li{font-size:14px;margin-bottom:.3em}
+ dialog[data-mode="help"] p{font-size:13px;line-height:1.15}
+ dialog[data-mode="help"] #version{display:inline-block;margin-right:1em}
+ dialog[data-mode="help"] button{display:inline-flex;min-width:8em;font-size:18px}
+}
+/* The delivery ticket sits above the guests, so regular orders stay playable. */
+#box{position:absolute;top:11.9%;left:50%;transform:translateX(-50%);z-index:3;width:min(94vw,77dvh);height:7.7%;min-height:0;display:flex;justify-content:space-evenly;gap:.28em;padding:0 .55em .15em;background:#ffe180;box-shadow:0 .15em #a46139,inset 0 .14em #fff3be;overflow:hidden;border-radius:.6em;border-width:.12em;font-size:min(4.35vw,2.95dvh);scale:1;translate:0}
+#box.accepted{background:#ffedc9}
+#box.aim{background:#beef72}
+#boxItems{display:flex;align-items:center;gap:.1em}
+#boxItems>*{width:1.67em;height:1.67em}
+#boxItems b{background:#b2da67;border:2px solid var(--ink);border-radius:100%;display:grid;place-items:center;line-height:1}
+#boxTime{min-width:2em}
+#box i{position:absolute;bottom:0;left:0;right:0;height:.19em;background:#ed6642;transform-origin:left}
+.shipping #guestRow{top:20.6%;height:21.4%}
+.shipping .ticket{min-height:26%;font-size:.88em}
+.shipping .ticket .cookie{width:min(4.6dvh,8vw);height:min(4.6dvh,8vw)}
+.shipping .visitor{height:65%}
+.shipping .patience{height:7%}
+#receipt{font-size:min(2.65dvh,4.13vw)}
+@media(max-aspect-ratio:3/4){
+ #box{top:10.8%;height:8%;font-size:min(4.45vw,3.05dvh)}
+ .shipping .ticket{font-size:.9em}
+}
+#boxItems b:after{content:'';width:.62em;height:.3em;border:solid var(--ink);border-width:0 0 .16em .16em;rotate:-45deg;margin-bottom:.12em}
+@media(max-height:680px) and (orientation:portrait){
+ #box{top:12%;height:7.6%}
+}
+/* A tick stays above the finger while dropping a cookie. */
+.match .ticket,#box.match{background:#e6faad}
+.match .ticket:after{content:'';position:absolute;left:50%;top:-.43em;width:.58em;height:.3em;border:solid #296839;border-width:0 0 .2em .2em;rotate:-45deg;filter:drop-shadow(0 2px #fff)}
+#counter:not(.fever) .powerline:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#72391f 0 25%)}
+#boxTime{font-size:.93em}
+#box.aim{outline:.15em solid #754525}
+#box.aim.match{outline-color:#438237}
+#carry{width:min(12dvh,17vw)}
+#carry .cookie{display:block;width:100%}
+#cafe .guest.aim .ticket{border-width:.18em}
+@media(max-height:490px) and (orientation:landscape){
+ #box{height:8.5%;top:11.4%}
+ #box:before{content:'';position:absolute;inset:-7px 0}
+}
+@media(max-aspect-ratio:3/4){
+ #serviceTop #cash.long{font-size:.93em}
+ #serviceTop #cash{translate:-.12em 0}
+ #box{padding-inline:.26em;gap:.15em}
+}
