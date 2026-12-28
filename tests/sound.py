@@ -4,7 +4,7 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
     page=browser.new_page()
     page.goto('http://127.0.0.1:3000/')
-    for kind in ('cook','dip','take','ready','sell','star','jackpot','oops','fever','muted'):
+    for kind in ('cook','stretch','roll','dip','take','ready','sell','star','jackpot','oops','fever','muted'):
         peak,tail=page.evaluate("""async kind=>{
           audioContext=new OfflineAudioContext(1,24000,48000);
           output=null;

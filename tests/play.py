@@ -31,7 +31,13 @@ with sync_playwright() as p:
         page.reload()
         assert page.get_attribute('#audio','aria-pressed')=='false'
         page.keyboard.press('Space')
-        check('first','#guide','.pan:nth-child(3) .tag','#cash')
+        check('first','#guide','#steps','#cash')
+        for i in range(10):
+            if w<500:page.tap('#prep')
+            else:page.keyboard.press('Space')
+            if i==3:check('stretch','#bench')
+            if i==5:check('round','#bench')
+        check('serve','.pan:nth-child(3) .tag','#cash')
         for key in 'xsw':page.keyboard.press(key)
         assert page.inner_text('#cash')=='150점'
         page.keyboard.press('Escape')

@@ -40,6 +40,8 @@ function sfx(kind='pop',streak=0){
     }
     switch(kind){
       case 'cook':pulse(245,91,.13,.21);grit(4600,.31,.095,.015);break;
+      case 'stretch':pulse(190,605,.19,.13);grit(970,.08,.12);break;
+      case 'roll':pulse(360,126,.103,.17);grit(740,.11,.14);break;
       case 'dip':grit(1650,.12,.27);pulse(370,144,.085,.085);break;
       case 'take':pulse(225,610,.085,.18);grit(3100,.05,.1);break;
       case 'ready':pulse(1020,850,.17,.095);break;

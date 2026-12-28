@@ -81,3 +81,11 @@ function stoveImage(){
     ellipse(116,61,102,47,'#b99a86',rim,5)+ellipse(116,62,93,39,'#453638',rim,3)+
     line('M42 45Q72 27 108 29','#896f6a',4),'stove');
 }
+
+function plateImage(){
+  return picture('0 0 240 166',ellipse(120,123,108,31,'#ac592b4d')+
+    ellipse(120,104,109,44,'#dbab7c',rim,5)+
+    ellipse(120,96,111,44,'#fff6e1',rim,5)+
+    ellipse(120,97,97,36,'#fffbed','#77b09b',6)+
+    ellipse(120,101,73,23,'#efcf9e'),'plate');
+}

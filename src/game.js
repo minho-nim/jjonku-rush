@@ -37,13 +37,13 @@ function dialog(mode){
   const help=mode==='help';
   $('panelHeading').textContent=help?'60초 쫀쿠러쉬':'잠깐 쉬는 중';
   $('panelText').innerHTML=help?`<ol>
-  <li>빈 팬을 누르면 굽기 시작! 세 개까지 동시에 구워요.</li>
-  <li>‘지금!’이 뜰 때 집으면 30점 추가! 늦으면 타요.</li>
-  <li>쿠키 → 가루 → 손님 순서로 끌거나 눌러요.</li>
-  <li>반반은 가루 두 가지를 묻혀요.</li>
-  <li>4콤보 후 피버를 눌러요! 6초간 바로 굽고 점수 2배.</li>
-  <li>단체 주문은 8초 안에 세 개를 담아요.</li></ol>
-  <p>피버 중 별 손님 3명은 +600점! <br class="wrap">손님 세 명을 놓치면 마감해요.<br>팬 ZXC · 가루 ASD · 손님 QWE <br class="wrap">상자 R · 피버 F</p>` : '';
+  <li>팬을 쓸어 카다이프를 볶아요.</li>
+  <li>피를 양쪽으로 늘려요. 원을 그리면 세 알 완성!</li>
+  <li>쿠키 → 가루 → 손님으로 쓱!</li>
+  <li>반반은 두 맛! 그릇 안에서 굴리면 40점 추가.</li>
+  <li>4콤보 후 피버! 6초간 자동 보충과 점수 2배.</li>
+  <li>단체 주문은 12초 안에 세 알!</li></ol>
+  <p>조리는 연속 탭이나 스페이스도 돼요. <br class="wrap">손님 세 명을 놓치면 마감해요.<br>쿠키 ZXC · 가루 ASD · 손님 QWE <br class="wrap">상자 R · 피버 F</p>` : '';
   $('version').hidden=!help;
 
   if(help) $('panelText').querySelectorAll('li').forEach((item,i)=>item.insertAdjacentHTML('afterbegin',[stoveImage(),cookieImage(),powderBowl(1),cookieImage(1,2),guestImage(0),cookieImage(2)][i]));
@@ -62,7 +62,23 @@ function closePanel(home=false){
 $('panel').oncancel=e=>{e.preventDefault();closePanel()};
 $('resume').onclick=()=>closePanel();
 $('quit').onclick=()=>closePanel(true);
-$('pause').onclick=()=>{sfx();dialog('pause')};
+// A quick tap after a swipe may not generate a compatibility click on touch.
+// Keep native keyboard and assistive clicks, and accept the touch release once.
+function rushButton(button,action){
+  button.onpointerup=e=>{
+    if(e.pointerType!=='touch'||!e.isPrimary||button.disabled)return;
+    const r=button.getBoundingClientRect();
+    if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+      button.lastTouch=e.timeStamp;
+      action();
+    }
+  };
+  button.onclick=e=>{
+    if(e.detail&&e.timeStamp-button.lastTouch<500)return;
+    action();
+  };
+}
+rushButton($('pause'),()=>{sfx();dialog('pause')});
 $('help').onclick=()=>{sfx();dialog('help')};
 $('toMenu').onclick=()=>{sfx();show('menu');$('playCafe').focus()};
 $('playCafe').onclick=$('again').onclick=openCafe;

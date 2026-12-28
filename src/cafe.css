@@ -12,9 +12,9 @@ main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
 #lives{display:flex;gap:.1em}
 #lives svg{width:.74em;height:.67em}
 #lives .lost{opacity:.35;filter:grayscale(1)}
-.powerline,.patience,.heatline{display:block;height:.49em;border:.086em solid var(--ink);overflow:hidden;background:#fff5da;border-radius:2em;position:relative}
+.powerline,.patience{display:block;height:.49em;border:.086em solid var(--ink);overflow:hidden;background:#fff5da;border-radius:2em;position:relative}
 .powerline{width:74%;margin-top:.08em}
-.powerline i,.patience i,.heatline i{position:absolute;inset:0;transform-origin:left;background:#a7d951}
+.powerline i,.patience i{position:absolute;inset:0;transform-origin:left;background:#a7d951}
 .powerline i{background:#ff9674}
 .fever .powerline i{background:repeating-linear-gradient(120deg,#ffb83b 0 9px,#ffdf5f 9px 16px)}
 .fever #combo{color:#d44220}
@@ -40,7 +40,6 @@ main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
 .impatient .ticket{background:#ffccaf}
 .animal .happy,.animal .sad,.impatient .glad,.served .glad,.served .look,.leaving .glad,.leaving .ticket,.served .ticket,.leaving .patience,.served .patience{display:none}
 .impatient .sad,.leaving .sad,.served .happy{display:block}
-.served .visitor{animation:thank .43s ease-in-out 2 alternate}
 .leaving .visitor{animation:depart .75s ease-in forwards}
 .aim .visitor{scale:1.06;filter:drop-shadow(0 0 .18em #fff)}
 #cafe .dish{width:88%;height:73%;overflow:visible;filter:drop-shadow(0 3px #ad5d2b40)}
@@ -49,45 +48,19 @@ main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
 .coated .bowlLabel{background:#ffeb66}
 .coated .dish{scale:1.06;filter:drop-shadow(0 3px #fff8ca)!important}
 #cafe .pan{justify-content:flex-start}
-#cafe .stove{height:79%;width:97%}
 .bake{display:flex;position:absolute;height:56%;width:56%;top:0;left:20.5%;align-items:center;justify-content:center;transform-origin:bottom}
 .bake .cookie{height:100%;width:100%}
-.pan[data-heat="cooking"] .bake{filter:brightness(1.28);animation:bake .65s ease-in-out infinite alternate}
-.pan[data-heat="idle"] .flame,.pan[data-heat="burnt"] .flame,.carried .flame{display:none}
-.pan[data-heat="idle"] .bake:after{content:'+';font-size:2.7em;color:#fff7c4}
-.flame{animation:fire .36s ease infinite alternate}
-.pan[data-heat="gold"] .bake{filter:drop-shadow(0 0 .43em #fff66b)}
-.pan[data-heat="gold"] .tag{background:#ffed61}
-.pan[data-heat="ready"] .tag{background:#c6e779}
-.pan[data-heat="hot"] .tag,.pan[data-heat="burnt"] .tag{background:#ff9587}
-.pan[data-heat="hot"] .bake{animation:sizzle .13s ease infinite alternate}
 .tag{position:absolute;bottom:13%;padding-inline:.68em;white-space:nowrap;font-size:1.02em}
-.heatline{position:absolute;bottom:1%;height:6%;width:66%}
-.heatline i{background:#9bd355}
-[data-heat="cooking"] .heatline i{background:#e58e58}
-[data-heat="gold"] .heatline i{background:#ffe156}
-[data-heat="hot"] .heatline i{background:#ff7963}
-.carried .heatline,[data-heat="idle"] .heatline,[data-heat="burnt"] .heatline{visibility:hidden}
 .carried .bake{translate:0 -8%;scale:1.1;filter:drop-shadow(0 5px #fff6bc)}
 .dragging .carried .bake{opacity:.28}
 #guide{top:93%;font-size:1.06em;line-height:1.2;white-space:nowrap;-webkit-text-stroke:.22em #fff4d4;paint-order:stroke fill;filter:drop-shadow(0 2px #d9805033)}
-#cafe #pathHint{display:none;inset:38% 0 31%;width:100%;pointer-events:none}
-.intro #cafe #pathHint{display:block}
-#pathHint i{position:absolute;left:62%;top:17%;width:.8em;height:.8em;border:solid #733b1a;border-width:.26em .26em 0 0;rotate:-45deg;filter:drop-shadow(0 0 2px #fffbb4);animation:glide .88s ease infinite}
-#pathHint i+i{top:83%;animation-delay:-.3s}
-.intro .pan:nth-child(2) .bake{animation:bake .55s ease-in-out alternate infinite}
 #carry{position:absolute;z-index:6;left:0;top:0;width:min(14dvh,21vw);filter:drop-shadow(0 6px 3px #692b1e55)}
 #flecks{position:absolute;inset:0;z-index:7;overflow:hidden}
 .burst{position:absolute;translate:-50% -40%;white-space:nowrap;line-height:1;font-size:1.32em;color:#fff575;paint-order:stroke fill;-webkit-text-stroke:.23em #693017;filter:drop-shadow(0 4px #743211);animation:floatAway .84s ease-out forwards}
 .burst.bad{color:#ffb7a4}
 #receipt{position:absolute;bottom:29%;width:100%;font-size:min(2.7dvh,4.6vw);paint-order:stroke fill;-webkit-text-stroke:.32em #fff1d5}
-@keyframes glide{0%,100%{translate:0 50%;opacity:.35}50%{translate:0 -35%;opacity:.96}}
 @keyframes floatAway{0%{scale:.65;opacity:0}24%{scale:1.1;opacity:1}78%{opacity:1}100%{opacity:0;transform:translateY(-2em)}}
-@keyframes thank{to{transform:scale(1.06,.91) rotate(5deg)}}
 @keyframes depart{to{opacity:0;transform:translateY(30%)}}
-@keyframes bake{to{scale:1.06 .92}}
-@keyframes fire{to{translate:0 4%}}
-@keyframes sizzle{to{rotate:4deg}}
 @media(max-aspect-ratio:125/100){
  #serviceTop{width:65vw}
  main[data-view="cafe"] #full{display:none}
@@ -97,10 +70,7 @@ main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
  #serviceTop{width:69vw;font-size:1.05em;top:2%}
  #serviceTop #cash{font-size:1.15em}
  #serviceTop #lives svg{width:.84em;height:.84em}
- #cafe .stove{width:100%;height:65%}
- .bake{top:4%;height:45%}
  .tag{bottom:20%}
- .heatline{bottom:8%;height:5.5%}
  .ticket{font-size:.93em;min-height:19%;padding-inline:.34em}
  .ticket.special .cookie{width:10vw;height:10vw}
  .visitor{height:min(66%,30vw)}
@@ -118,7 +88,7 @@ main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
  #receipt{bottom:26%}
  .bowlLabel{font-size:.9em}
  .ticket{font-size:.92em}
- .heatline,.patience{border-width:1px}
+ .patience{border-width:1px}
 }
 #counter.fever:after{background-color:#fff490;background-image:linear-gradient(#ff961a40 50%,transparent 50%),linear-gradient(90deg,#ff961a40 50%,transparent 50%)}
 .fever #combo{animation:flash .48s ease-in-out infinite alternate}

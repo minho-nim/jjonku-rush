@@ -9,7 +9,7 @@ function fireFever(){
   if(state.view!=='cafe'||state.paused||dragging||boost.disabled)return;
   kitchen.activate();handleEvents();
 }
-boost.onclick=fireFever;
+rushButton(boost,fireFever);
 const lanes=[0,1,2];
 const rowNames=['guest','bowl','pan'];
 const controls=rowNames.map((row,y)=>lanes.map(i=>{
@@ -19,7 +19,7 @@ const controls=rowNames.map((row,y)=>lanes.map(i=>{
   b.innerHTML=[
     '<span class="ticket"></span><span class="visitor"></span><span class="badge">'+starIcon+'</span><span class="patience"><i></i></span>',
     powderBowl(i)+'<span class="bowlLabel">'+powderNames[i]+'</span>',
-    stoveImage()+'<span class="bake"></span><span class="tag"></span><span class="heatline"><i></i></span>'
+    plateImage()+'<span class="bake"></span><span class="tag"></span>'
   ][y];
   if(y===1)b.setAttribute('aria-label',powderNames[i]+' 가루');
   $(row+'Row').append(b);
@@ -37,18 +37,18 @@ function openCafe(){
   counter.classList.remove('fever');
   controls.flat().forEach(b=>{b.dataset.status='';b.dataset.order=''});
   previous=performance.now();
-  renderCafe();controls[2][1].focus({preventScroll:true});
+  renderCafe();prep.focus({preventScroll:true});
 }
 function cafeOver(){
   const g=kitchen.game;
   clearDrag();
   show('result');
-  const best=Math.max(0,Number(read('counterBest'))||0);
-  save('counterBest',Math.max(best,g.score));
+  const best=Math.max(0,Number(read('batchBest'))||0);
+  save('batchBest',Math.max(best,g.score));
   $('result').querySelector('h2').textContent=g.lives===0?'손님을 놓쳤어요':g.score>best?'최고 기록!':'영업 종료!';
   $('stars').textContent=g.sales+'개 판매 · '+g.score+'점';
   $('score').textContent='최대 '+g.peak+'콤보  ·  최고 '+Math.max(best,g.score)+'점';
-  $('receipt').textContent=(g.jackpots?'별 완주 '+g.jackpots+'회 · ':'')+'상자 '+g.boxes+'개 · 반반 '+g.specials+'개 · '+(g.jackpots?'':'태움 '+g.burnt+'개 · ')+'놓친 손님 '+g.lost+'명';
+  $('receipt').textContent=(g.jackpots?'별 완주 '+g.jackpots+'회 · ':'')+'상자 '+g.boxes+'개 · 반반 '+g.specials+'개 · '+(g.jackpots?'':'조리 '+g.batches+'판 · ')+'놓친 손님 '+g.lost+'명';
   $('again').focus({preventScroll:true});
   sfx(g.sales?'yay':'oops');
 }
@@ -69,28 +69,36 @@ function burst(b,text,kind=''){
 function handleEvents(){
   for(const evt of kitchen.events.splice(0)){
     const {type,slot:i,points,gold,special,star,jackpot}=evt;
-    const pan=controls[2][i],guest=controls[0][i];
+    const guest=controls[0][i];
     switch(type){
       case 'end':cafeOver();return;
-      case 'cook':sfx('cook');spring(pan.querySelector('.stove'));tipLeft=0;break;
-      case 'pan':if(!kitchen.game.fever&&evt.status==='gold')sfx('ready');break;
+      case 'step':
+        tipLeft=0;sfx(i===1?'stretch':'roll');break;
+      case 'batch':
+        sfx('yay');
+        hintCafe(kitchen.game.sales===0&&kitchen.game.guests[1].id===2&&!kitchen.game.guests[1].away?'쿠키를 딸기 가루에 묻혀 토끼에게 쓱!':kitchen.game.gold?'노릇노릇! 한 알마다 30점 추가':'세 알 완성! 가루를 묻혀 주세요',1450);
+        break;
       case 'take':sfx('take');tipLeft=0;break;
-      case 'early':hintCafe('조금만 더 익혀요',550);break;
       case 'plain':hintCafe('가루를 먼저 묻혀요');break;
-      case 'burn':burst(pan,'탔어요','bad');sfx('oops');break;
       case 'dip':{
         const dish=controls[1][i].querySelector('.dish');
         spring(dish);crumbs(dish,cafeColors[i],7,.49);
         sfx('dip');tipLeft=0;break;
       }
+      case 'extra':{
+        const dish=controls[1][i].querySelector('.dish');
+        crumbs(dish,cafeColors[i],12,.6);spring(dish);sfx('stretch');
+        burst(dish,'듬뿍!');
+        hintCafe('듬뿍! 손님에게 주면 40점 추가',850);break;
+      }
       case 'sold':
         delivery(guest,evt);
-        burst(guest,(star?'별! ':special?'반반! ':gold?'딱 좋아! ':'')+'+'+points);
+        burst(guest,(star?'별! ':special?'반반! ':evt.extra?'듬뿍! ':gold?'딱 좋아! ':'')+'+'+points);
         if(jackpot){
           burst($('guide'),'별 완주! +'+counterRules.starBonus,'jackpot');
           hintCafe('별 세 개 완성! 보너스 +'+counterRules.starBonus,1500);
         }else if(star)hintCafe('별 '+kitchen.game.stars+'개! 다음 별을 찾아요',680);
-        else if(kitchen.game.sales===1)hintCafe('빈 팬을 눌러 다음 쿠키를 올려요',1200);
+        else if(kitchen.game.sales===1)hintCafe('남은 두 알도 가루를 묻혀 주세요',1200);
         else if(!kitchen.game.fever)hintCafe(kitchen.game.heat===counterRules.streak-1?'한 개 더 팔면 피버 충전!':kitchen.game.chain+'콤보!',900);
         break;
       case 'charged':spring(boost);hintCafe('피버 충전! 위쪽 버튼으로 원하는 때에 써요',2200);break;
@@ -98,7 +106,7 @@ function handleEvents(){
         hintCafe('별 손님 3명에게 주면 600점 추가!',1600);
         crumbs(boost,'#ff992e',12,1.15);sfx('fever');break;
       case 'cool':tipLeft=0;break;
-      case 'offer':sfx('yay');hintCafe('단체 주문! 상자를 누르면 8초 도전',1800);break;
+      case 'offer':sfx('yay');hintCafe('단체 주문! 상자를 누르면 12초 도전',1800);break;
       case 'accept':sfx();hintCafe('가루를 묻혀 위쪽 상자에 담아요');break;
       case 'packed':sfx('take');spring($('boxItems'));hintCafe('쏙! 남은 맛도 채워요',650);break;
       case 'shipped':burst(boxButton,'포장 완료! +'+points);crumbs(boxButton,'#f69c27',14,1.4);spring($('cash'));sfx('jackpot');break;
@@ -113,10 +121,10 @@ function handleEvents(){
 }
 function tip(g){
   const hand=g.hand;
-  if(!g.started&&tipLeft<=0)return '가운데 쿠키 → 딸기 → 토끼로 끌거나 톡톡!';
+  if(g.prep)return prepGuide(g.prep);
   if(g.lock||tipLeft>0)return tipText;
   if(g.box?.active)return '상자에 담을 맛  ·  '+g.box.flavors.filter(f=>f!==null).map(f=>powderNames[f]).join(' + ');
-  if(g.box)return '상자를 누르면 도전! 8초 안에 3개 포장';
+  if(g.box)return '상자를 누르면 도전! 12초 안에 3개 포장';
   if(hand){
     if(!hand.flavors.length)return '손님이 원하는 가루에 쿠키를 묻혀요';
     const name=hand.flavors.map(f=>powderNames[f]).join(' + ');
@@ -124,12 +132,8 @@ function tip(g){
   }
   if(g.fever)return g.stars===counterRules.starGoal?'별 완주! 피버가 끝날 때까지 2배예요':'별 손님에게 주세요! 3명을 채우면 +600점';
   if(g.heat===counterRules.streak)return '피버를 누르면 6초간 즉시 완성, 점수 2배!';
-  if(g.pans.some(p=>p.state==='hot'))return '타기 전에 빨리 꺼내요!';
   if(g.guests.some(v=>v.flavors.length===2&&!v.away))return '반반 주문은 가루 두 곳을 이어요';
-  if(g.pans.some(p=>['ready','gold'].includes(p.state)))return '쿠키를 잡고 가루를 거쳐 손님까지!';
-  if(g.pans.some(p=>p.state==='burnt'))return '탄 팬을 누르면 새로 구워요';
-  if(g.pans.some(p=>p.state==='idle'))return '빈 팬을 누르면 동시에 구울 수 있어요';
-  return '금색일 때 꺼내면 30점 추가!';
+  return g.sales?'그릇 안에서 좌우로 굴리면 듬뿍 +40점!':'쿠키를 잡고 가루를 거쳐 손님까지!';
 }
 function paintGuest(b,g,i){
   if(b.dataset.order!==String(g.id)){
@@ -147,22 +151,18 @@ function paintGuest(b,g,i){
   b.classList.toggle('impatient',!g.away&&ratio<.3);
   b.querySelector('.patience i').style.transform='scaleX('+ratio+')';
 }
-function paintPan(b,p,h,i){
-  const held=h?.i===i;
-  const key=held?'held'+h.flavors.join(''):p.state;
-  if(key!==b.dataset.status){
-    const f=held?h.flavors:[];
-    const label={idle:'＋ 굽기',cooking:'굽는 중',gold:'지금!',ready:'완성',hot:'빨리!',burnt:'다시 굽기'}[p.state];
-    b.dataset.status=key;
-    b.dataset.heat=p.state;
-    b.classList.toggle('carried',held);
-    b.querySelector('.tag').textContent=held?(f.length?f.map(n=>powderNames[n]).join('+'):'선택 중'):label;
-    b.setAttribute('aria-label',(i+1)+'번 팬 '+label);
-    b.querySelector('.bake').innerHTML=p.state==='idle'?'':cookieImage(p.state==='burnt'?4:f[0]??3,f[1],p.state!=='burnt');
-  }
-  const r=counterRules;
-  const heat=p.state==='cooking'?p.age/r.cook:1-(p.age-r.cook)/r.burn;
-  b.querySelector('.heatline i').style.transform='scaleX('+Math.max(0,Math.min(1,heat))+')';
+function paintPlate(b,g,i){
+  const held=g.hand?.i===i;
+  const f=held?g.hand.flavors:[];
+  const key=held?'held'+f.join('')+g.hand.extra:g.plates[i]?(g.gold?'gold':'ready'):'empty';
+  if(key===b.dataset.status)return;
+  b.dataset.status=key;
+  b.disabled=!g.plates[i];
+  b.classList.toggle('carried',held);
+  const label=held?(g.hand.extra?'듬뿍!':f.length?f.map(n=>powderNames[n]).join('+'):'선택 중'):b.disabled?'빈 접시':g.fever?'피버!':g.gold?'완벽!':'완성';
+  b.querySelector('.tag').textContent=label;
+  b.setAttribute('aria-label',(i+1)+'번 쿠키 '+label);
+  b.querySelector('.bake').innerHTML=b.disabled?'':cookieImage(f[0],f[1]);
 }
 function paintBox(box,fever){
   boxButton.hidden=!box;
@@ -184,6 +184,16 @@ function paintBox(box,fever){
 function renderCafe(){
   const g=kitchen.game;
   paintBox(g.box,g.fever);
+  prep.hidden=!g.prep;
+  $('bowlRow').hidden=$('panRow').hidden=!!g.prep;
+  if(g.prep){
+    const key=g.batches+'-'+g.prep.stage+'-'+g.prep.progress;
+    if(prep.dataset.key!==key){drawPrep(g.prep);prep.dataset.key=key}
+    const bonusLeft=Math.ceil((counterRules.batchBonusTime-g.prep.elapsed)/1000);
+    prep.classList.toggle('bonus',bonusLeft>0);
+    const msg=bonusLeft>0?bonusLeft+'초 +30':'';
+    if($('fast').textContent!==msg)$('fast').textContent=msg;
+  }else gesture=null;
   const t=Math.ceil(g.left/1000);
   if(t!==lastSecond){
     $('seconds').textContent=t+'초';lastSecond=t;
@@ -207,7 +217,7 @@ function renderCafe(){
   }
   $('power').style.transform='scaleX('+(g.fever?g.fever/counterRules.fever:g.heat/counterRules.streak)+')';
   counter.classList.toggle('fever',!!g.fever);
-  counter.classList.toggle('intro',!g.started);
+
   const coat=g.hand?.flavors||[];
   boxButton.classList.toggle('match',!!g.box&&coat.length===1&&g.box.flavors.includes(coat[0]));
   for(const i of lanes){
@@ -220,9 +230,10 @@ function renderCafe(){
     }
     controls[0][i].classList.toggle('match',!guest.away&&coat.length===guest.flavors.length&&coat.every(f=>guest.flavors.includes(f)));
     paintGuest(controls[0][i],g.guests[i],i);
-    paintPan(controls[2][i],g.pans[i],g.hand,i);
+    if(!g.prep)paintPlate(controls[2][i],g,i);
     controls[1][i].classList.toggle('coated',!!g.hand?.flavors.includes(i));
   }
+  $('carry').classList.toggle('extra',!!g.hand?.extra);
   if(g.hand&&dragging){
     const f=g.hand.flavors,mark=f.join(':');
     if($('carry').dataset.dip!==mark){
@@ -234,14 +245,16 @@ function renderCafe(){
 function cafeAction(row,i){
   if(state.view!=='cafe'||state.paused||!kitchen)return;
   if(row===-1)kitchen.pack();
+  else if(kitchen.game.prep)return;
   else if(row===2)kitchen.pan(i);
-  else if(!kitchen.game.hand)hintCafe('팬에서 익은 쿠키를 먼저 잡아요');
+  else if(!kitchen.game.hand)hintCafe('접시 위 쿠키를 먼저 잡아요');
   else if(row===1)kitchen.dip(i,!!dragging);
   else kitchen.serve(i);
   handleEvents();
 }
-boxButton.onclick=()=>{if(!dragging)cafeAction(-1)};
+rushButton(boxButton,()=>{if(!dragging)cafeAction(-1)});
 function clearDrag(){
+  gesture=null;
   boxButton.classList.remove('aim');
   dragging=null;
   $('carry').hidden=true;
@@ -267,6 +280,13 @@ function dragTo(e){
     if(f!==-1&&!dragging.visited.has(f)){
       dragging.visited.add(f);cafeAction(1,f);
     }
+    // Require a short pass in both directions inside one bowl. A straight
+    // diagonal swipe to a guest still yields just the normal coating.
+    if(f!==-1&&!kitchen.game.hand.extra){
+      const rub=dragging.rub[f],delta=dx/n/boxes[1][f].w;
+      if(delta>0)rub.right+=delta;else rub.left-=delta;
+      if(rub.right>.17&&rub.left>.17&&kitchen.game.hand.flavors.includes(f))cafeAction(1,f);
+    }
   }
   dragging.x=e.clientX;dragging.y=e.clientY;
   // A new order can resize the guest row in the middle of a gesture.
@@ -286,13 +306,13 @@ function bounds(btn){
 }
 cafe.onpointerdown=e=>{
   const b=e.target.closest('button');
-  if(!b||e.button!==0||dragging||state.paused)return;
+  if(!b||b===prep||b.disabled||e.button!==0||dragging||state.paused)return;
   const row=+b.dataset.row,i=+b.dataset.slot;
   cafeAction(row,i);
   const g=kitchen.game;
   if(row===0||!g.hand||g.lock||(row===2&&g.hand.i!==i))return;
   const boxes=controls.map(row=>row.map(bounds));
-  dragging={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId,visited:new Set(row===1?[i]:[]),boxes,target:-1,shipping:!boxButton.hidden};
+  dragging={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId,visited:new Set(row===1?[i]:[]),boxes,target:-1,rub:lanes.map(()=>({left:0,right:0})),shipping:!boxButton.hidden};
   delete $('carry').dataset.dip;
   renderCafe();
   cafe.setPointerCapture(e.pointerId);
@@ -310,6 +330,9 @@ cafe.onlostpointercapture=cafe.onpointercancel=e=>{if(dragging?.id===e.pointerId
 function cafeKey(e){
   if(e.code==='KeyF'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
     e.preventDefault();if(!e.repeat)fireFever();return;
+  }
+  if(e.code==='Space'&&kitchen.game.prep&&!e.target.matches('#pause,#audio,#full,#box,#boost')){
+    e.preventDefault();if(!e.repeat&&!gesture)tapPrep();return;
   }
   const key=['KeyQ','KeyW','KeyE','KeyA','KeyS','KeyD','KeyZ','KeyX','KeyC','KeyR'].indexOf(e.code);
   if(key<0||e.altKey||e.ctrlKey||e.metaKey)return;

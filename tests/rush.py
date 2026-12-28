@@ -1,5 +1,5 @@
 """Play a rush round through real input in Chromium. Use --full for all 60 seconds."""
-import sys
+import sys,math
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -33,6 +33,8 @@ with sync_playwright() as p:
         return b['x']+b['width']/2,b['y']+b['height']/2
     def swipe(pan,flavors,guest):
         pts=[center('pan',pan)]+[center('bowl',i) for i in flavors]+[center('guest',guest) if guest is not None else box_center()]
+        trace(pts)
+    def trace(pts,steps=5):
         if mobile:
             def send(kind,points):
                 session.send('Input.dispatchTouchEvent',{'type':'touch'+kind,'touchPoints':[dict(x=x,y=y) for x,y in points]})
@@ -42,7 +44,7 @@ with sync_playwright() as p:
         else:
             page.mouse.move(*pts[0])
             page.mouse.down()
-            for pt in pts[1:]:page.mouse.move(*pt,steps=5)
+            for pt in pts[1:]:page.mouse.move(*pt,steps=steps)
             page.mouse.up()
     def order(i):
         label=page.get_attribute(selector('guest',i),'aria-label').split('손님 ')[1]
@@ -57,24 +59,45 @@ with sync_playwright() as p:
     assert page.locator('#menuButtons button').all_text_contents()==['러쉬 시작','게임 방법']
     hit('#playCafe')
     shot('first')
-    assert page.is_visible('#pathHint')
-    deliver(1,1)
-    assert cash()==150
-    for i in range(3):hit(selector('pan',i))
-    assert page.locator('[data-heat="cooking"]').count()==3
+    def batch(first=False):
+        box=page.locator('#bench').bounding_box()
+        x,y=box['x']+box['width']/2,box['y']+box['height']/2
+        unit=min(box['width']/580,box['height']/320)
+        trace([(x-205*unit,y),(x+205*unit,y),(x-205*unit,y)])
+        assert page.get_attribute('#prep','data-stage')=='1'
+        trace([(x,y),(x-190*unit,y)])
+        if first:shot('pulled')
+        trace([(x,y),(x+190*unit,y)])
+        assert page.get_attribute('#prep','data-stage')=='2'
+        trace([(x+100*unit*math.cos(i*math.pi/8),y+100*unit*math.sin(i*math.pi/8)) for i in range(18)],1)
+        assert page.is_visible('#panRow'),page.inner_text('#guide')
+    batch(True)
+    shot('trays')
+    if '--coat' in sys.argv:
+        x,y=center('bowl',1)
+        d=page.locator('.bowl').first.bounding_box()['width']*.26
+        trace([center('pan',1),(x,y),(x+d,y),(x-d,y),center('guest',1)])
+        assert cash()==190,cash()
+    else:
+        deliver(1,1)
+        assert cash()==150
     hit('#pause')
+    page.wait_for_selector("#panel:visible")
     time=page.inner_text('#seconds')
     page.wait_for_timeout(1150)
     assert time==page.inner_text('#seconds')
     hit('#resume')
-    page.wait_for_selector('.pan[data-heat="gold"]')
+    page.wait_for_selector('#panel',state='hidden')
     for cls in ('pan','bowl','guest'):hit(selector(cls,0))
     deliver(2,2)
     assert page.inner_text('#combo')=='3콤보'
+    batch()
+    page.wait_for_selector('.guest:nth-child(2):not(.served)')
     deliver(1,1)
     assert page.inner_text('#combo')=='피버 쓰기'
     if mobile:hit('#boost')
     else:page.keyboard.press('f')
+    page.wait_for_selector('#counter.fever')
     assert page.inner_text('#combo')=='피버 ×2'
     page.wait_for_selector('.ticket.special')
     special=int(page.locator('.guest:has(.ticket.special)').get_attribute('data-slot'))
@@ -104,18 +127,20 @@ with sync_playwright() as p:
         assert page.is_visible('.jackpot')
         shot('jackpot')
     if '--box' in sys.argv:
-        # The first 3 customers are gone. Jump past fever, bake 3 cookies for the box.
+        # Skip to the first offer. Use two plates and cook a fresh batch for the third.
         page.evaluate('kitchen.advance(16700-(60000-kitchen.game.left));handleEvents()')
-        for i in range(3):hit(selector('pan',i))
+        assert page.locator('.pan:enabled').count()==3
+        deliver(2,1)
         page.wait_for_selector('#box:visible')
         hit('#box')
-        assert page.is_visible('#box.accepted')
+        page.wait_for_selector('#box.accepted')
         hit('#pause')
+        page.wait_for_selector("#panel:visible")
         t=page.inner_text('#boxTime')
         page.wait_for_timeout(1100)
         assert page.inner_text('#boxTime')==t
         hit('#resume')
-        page.wait_for_selector('.pan:is([data-heat="gold"],[data-heat="ready"])')
+
         before=cash()
         flavors=[['코코아','딸기','말차'].index(name) for name in page.get_attribute('#boxItems','aria-label').split()]
         swipe(0,[flavors[0]],None)
@@ -123,6 +148,8 @@ with sync_playwright() as p:
         shot('box')
         hit(selector('pan',1));hit(selector('bowl',flavors[1]));hit('#box')
         assert page.locator('#boxItems b').count()==2
+        batch()
+        page.wait_for_selector('#box.accepted')
         for key in ('c','asd'[flavors[2]],'r'):page.keyboard.press(key)
         assert cash()==before+900 and not page.is_visible('#box'),(page.inner_text('#guide'),cash())
         print('Box OK',width,flavors,flush=True)
@@ -131,15 +158,10 @@ with sync_playwright() as p:
         i=0
         while page.is_visible('#counter') and page.inner_text('#seconds')!='1초':
             if page.is_enabled('#boost'):hit('#boost')
-            pan=(i+1)%3
-            # If a pan is about to burn, let it cool and start the next batch.
-            if page.get_attribute(selector('pan',pan),'data-heat')=='hot':
-                page.wait_for_selector(selector('pan',pan)+'[data-heat="burnt"], #result:visible')
-                if page.is_visible('#result'):break
-            if page.get_attribute(selector('pan',pan),'data-heat') in ('idle','burnt'):
-                hit(selector('pan',pan))
-                page.wait_for_selector(selector('pan',pan)+'[data-heat="gold"], #result:visible')
-            if page.is_visible('#result'):break
+            if page.is_visible('#prep'):
+                if int(page.inner_text('#seconds')[:-1])<4:break
+                batch()
+            pan=int(page.locator('.pan:enabled').first.get_attribute('data-slot'))
             page.wait_for_selector(selector('guest',i)+':not(.served):not(.leaving), #result:visible')
             if page.is_visible('#result'):break
             deliver(pan,i)
@@ -148,11 +170,11 @@ with sync_playwright() as p:
         page.wait_for_selector('#result:visible')
         assert '놓친 손님 3명' not in page.inner_text('#receipt')
     else:
-        page.wait_for_selector('#result:visible',timeout=30000)
+        page.wait_for_selector('#result:visible',timeout=35000)
         assert '놓친 손님 3명' in page.inner_text('#receipt')
     shot('end')
     print(width,page.inner_text('#result'),flush=True)
-    assert '반반 1개' in page.inner_text('#receipt') or '--full' in sys.argv or '--stars' in sys.argv
+    assert '반반 1개' in page.inner_text('#receipt') or '--full' in sys.argv or '--stars' in sys.argv or '--box' in sys.argv
     hit('#again')
     assert cash()==0 and page.inner_text('#seconds')=='60초'
     hit('#pause');hit('#quit')

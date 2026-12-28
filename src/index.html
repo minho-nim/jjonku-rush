@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffe8bf">
 <title>쫀쿠러쉬 by MINO · 두쫀쿠 만들기</title>
-<meta name="description" content="세 팬에서 구운 두쫀쿠를 가루에 묻혀 손님까지 쓱! 60초 안에 몇 개나 팔 수 있을까요?">
+<meta name="description" content="카다이프를 볶고 쫀득한 피를 늘려 두쫀쿠를 만들어요! 60초 안에 몇 개나 팔 수 있을까요?">
 <meta property="og:title" content="쫀쿠러쉬 by MINO">
 <meta property="og:description" content="60초 안에 두쫀쿠 몇 개 가능? 친구와 기록을 겨뤄 보세요.">
 <meta property="og:image" content="https://minho-nim.github.io/jjonku-rush/share.png">
 <link rel="icon" href="data:,">
 <style>@@style.css
-@@cafe.css</style>
+@@cafe.css
+@@prep.css</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -54,7 +55,11 @@
  <div id="guestRow"></div>
  <div id="bowlRow"></div>
  <div id="panRow"></div>
- <div id="pathHint" aria-hidden="true"><i></i><i></i></div>
+ <button id="prep" type="button" aria-describedby="guide">
+  <span id="steps"><span>카다이프 볶기</span><span>피 늘리기</span><span>굴리기</span></span>
+  <span id="bench"></span>
+  <span id="progress"><i></i></span><span id="fast"></span>
+</button>
 </div>
 <div id="guide" role="status"></div>
 <div id="carry" hidden></div>
@@ -80,6 +85,7 @@
 @@cafe-art.js
 @@effects.js
 @@game.js
+@@prep.js
 @@cafe.js
 </script>
 </body></html>

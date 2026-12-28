@@ -1,11 +1,11 @@
-// All durations are in active milliseconds. Only the cooker being carried is off the heat.
+// One shared workstation. Each batch fills the three serving plates.
 function makeCounter(random=Math.random){
   const cfg=counterRules;
   const slots=[0,1,2];
   const game={
     left:cfg.duration, lives:cfg.hearts, sales:0, score:0, chain:0, peak:0,
-    heat:0, fever:0, target:-1, stars:0, jackpots:0, lock:0, started:false, ended:false, lost:0, burnt:0,
-    pans:slots.map(i=>({state:i===1?'gold':'idle',age:i===1?cfg.cook:0})),
+    heat:0, fever:0, target:-1, stars:0, jackpots:0, lock:0, started:false, ended:false, lost:0,
+    plates:[false,false,false], prep:beginBatch(), batches:0, gold:false,
     guests:[], hand:null, specials:0, box:null, boxes:0
   };
   const events=[];
@@ -33,48 +33,71 @@ function makeCounter(random=Math.random){
     game.ended=true;game.hand=null;
     emit('end',-1);
   }
-  function phase(age){
-    if(age<cfg.cook)return 'cooking';
-    if(age<cfg.cook+cfg.perfect)return 'gold';
-    if(age<cfg.cook+cfg.burn-cfg.warning)return 'ready';
-    if(age<cfg.cook+cfg.burn)return 'hot';
-    return 'burnt';
+  function beginBatch(){
+    return {stage:0,progress:0,left:0,right:0,elapsed:0};
   }
-  function setPan(i,status,age){
-    const pan=game.pans[i];
-    if(pan.state!==status)emit('pan',i,{status});
-    Object.assign(pan,{state:status,age});
+  function fillPlates(gold){
+    game.gold=gold;
+    game.plates.fill(true);
+    game.prep=null;
+  }
+  // Stage 0 uses travel across the pan, stage 1 uses two independent pulls,
+  // stage 2 uses angular travel. Values are fractions of the gesture goal.
+  function work(stage,amount,side){
+    const p=game.prep;
+    if(!p||game.ended||stage!==p.stage||!(amount>0))return;
+    game.started=true;
+    if(stage===1){
+      if(side!=='left'&&side!=='right')return;
+      p[side]=Math.min(1,p[side]+amount);
+      p.progress=(p.left+p.right)/2;
+    }else p.progress=Math.min(1,p.progress+amount);
+    if(p.progress<1-1e-6)return;
+    p.progress=0;
+    if(++p.stage===3){
+      game.batches++;
+      fillPlates(p.elapsed<=cfg.batchBonusTime);
+      emit('batch',-1);
+    }else emit('step',p.stage);
+  }
+  function tap(){
+    const p=game.prep;
+    if(!p)return;
+    if(p.stage===1){
+      const side=p.left<1?'left':'right';
+      work(1,1,side);
+    }else work(p.stage,1/cfg.tapSteps[p.stage]);
   }
   function pan(i){
-    if(game.ended||game.lock)return;
-    const p=game.pans[i];
-    game.started=true;
-    if(p.state==='idle'||p.state==='burnt'){
-      setPan(i,'cooking',0);emit('cook',i);return;
-    }
-    if(p.state==='cooking'){emit('early',i);return}
-    if(game.hand?.i===i){game.hand.flavors=[];emit('take',i);return}
-    game.hand={i,flavors:[],gold:p.state==='gold'};
+    if(game.ended||game.lock||game.prep||!game.plates[i])return;
+    game.hand={i,flavors:[],gold:game.gold,extra:false};
     emit('take',i);
   }
   function dip(f,sliding=false){
     if(game.ended||game.lock||!game.hand)return;
     const h=game.hand;
+    if(h.flavors.includes(f)){
+      if(!h.extra){h.extra=true;emit('extra',f)}
+      return;
+    }
     // A second dip makes a two-flavour cookie only while a special is on the board.
     const special=game.guests.some(g=>!g.away&&g.flavors.length===2);
     const first=h.flavors[0];
     // Swiping across three bowls keeps the endpoints, skipping the middle bowl.
     const mix=special&&first!==undefined&&first!==f&&(sliding||h.flavors.length===1);
+    if(!mix)h.extra=false;
     h.flavors=mix?[first,f]:[f];
     emit('dip',f);
   }
   function wrong(i){
-    breakChain();game.lock=cfg.missDelay;game.hand.flavors=[];emit('wrong',i);
+    breakChain();game.lock=cfg.missDelay;game.hand.flavors=[];game.hand.extra=false;emit('wrong',i);
   }
   function useCookie(){
     const i=game.hand.i;
     game.hand=null;
-    setPan(i,game.fever?'gold':'idle',game.fever?cfg.cook:0);
+    if(game.fever)return;
+    game.plates[i]=false;
+    if(!game.plates.some(Boolean))game.prep=beginBatch();
   }
   function countOrder(count){
     game.sales+=count;game.chain++;
@@ -93,7 +116,7 @@ function makeCounter(random=Math.random){
   function activate(){
     if(game.ended||game.heat!==cfg.streak||game.fever)return;
     game.heat=0;game.fever=cfg.fever;game.stars=0;
-    for(const i of slots)setPan(i,'gold',cfg.cook);
+    fillPlates(true);
     assignStar();
     emit('fever',-1);
   }
@@ -142,7 +165,7 @@ function makeCounter(random=Math.random){
     }
     const special=g.flavors.length===2;
     if(special)game.specials++;
-    const points=(cfg.base+(special?cfg.doubleOrder:0)+(h.gold?cfg.golden:0)+
+    const points=(cfg.base+(h.extra?cfg.extraCoat:0)+(special?cfg.doubleOrder:0)+(h.gold?cfg.golden:0)+
       (g.wait>g.total*.6?cfg.quickTip:0)+Math.min(cfg.maxBonus,game.chain*cfg.chainStep))*(game.fever?2:1);
     game.score+=points;
     g.away=cfg.refill;
@@ -153,7 +176,7 @@ function makeCounter(random=Math.random){
       game.score+=cfg.starBonus;
       game.jackpots++;
     }
-    emit('sold',i,{points,gold:h.gold,special,flavors:h.flavors,star,jackpot});
+    emit('sold',i,{points,gold:h.gold,extra:h.extra,special,flavors:h.flavors,star,jackpot});
     if(star)assignStar();
     countOrder(1);
   }
@@ -163,7 +186,7 @@ function makeCounter(random=Math.random){
     if(!game.left){end();return}
     updateBox(dt);
     game.lock=Math.max(0,game.lock-dt);
-    const cookingTime=Math.max(0,dt-game.fever);
+    if(game.prep)game.prep.elapsed+=dt;
     const wasFever=game.fever>0;
     game.fever=Math.max(0,game.fever-dt);
     if(wasFever&&!game.fever){
@@ -171,13 +194,7 @@ function makeCounter(random=Math.random){
       emit('cool',-1);
     }
     for(const i of slots){
-      const p=game.pans[i],g=game.guests[i];
-      if(i!==game.hand?.i&&cookingTime&&p.state!=='idle'&&p.state!=='burnt'){
-        const age=p.age+cookingTime;
-        const status=phase(age);
-        setPan(i,status,age);
-        if(status==='burnt'){game.burnt++;breakChain();emit('burn',i)}
-      }
+      const g=game.guests[i];
       if(g.away){
         g.away=Math.max(0,g.away-dt);
         if(!g.away){game.guests[i]=customerAt(i);emit('arrive',i)}
@@ -191,5 +208,5 @@ function makeCounter(random=Math.random){
     }
     assignStar();
   }
-  return {game,events,advance,pan,dip,serve,pack,activate};
+  return {game,events,advance,work,tap,pan,dip,serve,pack,activate};
 }

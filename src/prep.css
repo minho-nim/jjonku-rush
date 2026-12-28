@@ -1,0 +1,44 @@
+/* A large, fixed gesture surface keeps the tickets and clock in sight. */
+#cafe #prep{position:absolute;top:43%;height:48%;width:100%;border-radius:0;cursor:grab}
+#cafe #prep:active{cursor:grabbing}
+#bench{position:absolute;top:12%;height:82%;width:100%;left:0}
+#bench .prepArt{width:100%;height:100%;overflow:visible}
+#steps{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:center;gap:.3em;font-size:.98em}
+#steps span{position:relative;line-height:1.25;padding:.15em .63em;border:2px solid transparent;border-radius:2em;color:#955637}
+#steps .now{color:var(--ink);border-color:#743415;background:#ffe465;box-shadow:0 .14em #ae5c2e}
+#steps .done{color:#565c21;background:#e7f2a1}
+#steps span+span:before{content:'';position:absolute;top:40%;left:-.45em;width:.24em;height:.24em;rotate:45deg;border:solid #8a4a27;border-width:.12em .12em 0 0}
+#progress{display:block;position:absolute;bottom:1%;width:52%;height:.61em;border:2px solid var(--ink);border-radius:5em;overflow:hidden;background:#fff4d6}
+#progress i{display:block;width:100%;height:100%;transform-origin:left;background:#8aca50}
+.bonus #progress i{background:#ffbe25}
+#prep .cue{animation:nudge .68s ease-in-out alternate infinite}
+@keyframes nudge{to{opacity:.55}}
+#cafe .plate{height:73%;width:96%}
+#cafe .pan .bake{height:60%;top:1%;width:66%;left:17%}
+.pan[data-status="gold"] .tag{background:#ffed61}
+.pan[data-status="gold"] .bake{filter:drop-shadow(0 0 .4em #ffe853)}
+#cafe .pan:disabled{opacity:.63;cursor:default}
+#cafe .pan:disabled .tag{visibility:hidden}
+#cafe .pan:enabled .bake{animation:stamp .18s ease-out}
+@media(max-aspect-ratio:3/4){
+ #cafe #prep{height:46%;top:43.5%}
+ #steps{top:2%;font-size:.92em;gap:.18em}
+ #steps span{padding-inline:.46em}
+ #progress{bottom:4%;width:65%}
+ #cafe .pan .bake{height:49%;top:5%}
+ #cafe .plate{height:65%}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #steps{font-size:.87em}
+ #progress{border-width:1px}
+ #panelText li{line-height:1.1}
+}
+#fast{position:absolute;left:78%;bottom:0;line-height:1;font-size:.82em;white-space:nowrap;color:#8b461c;-webkit-text-stroke:.25em #fff3d4;paint-order:stroke fill}
+#carry.extra{filter:drop-shadow(0 0 .32em #fff56a)}
+@media(max-aspect-ratio:3/4){
+ #fast{bottom:3.4%;left:80%;font-size:.77em}
+ #progress{width:57%}
+}
+@media(max-height:600px) and (orientation:portrait){
+ dialog[data-mode="help"] li{margin-bottom:.3em}
+}
