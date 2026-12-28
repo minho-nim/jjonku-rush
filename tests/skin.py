@@ -30,24 +30,49 @@ with sync_playwright() as pw:
             assert not errors,errors
         pan=coords('#bench')
         mat=coords('#mat')
+        pot=coords('#melt')
         plate=coords('.pan[data-slot="0"]')
-        def circle():
-            touch('Start',mat(104))
+        def circle(at):
+            touch('Start',at(104))
             for i in range(1,18):
                 a=math.pi*i/8
-                touch('Move',mat(104*math.cos(a),104*math.sin(a)))
+                touch('Move',at(104*math.cos(a),104*math.sin(a)))
             touch('End')
         def move(source,target):
             touch('Start',source)
             touch('Move',target)
             touch('End')
-        assert p.is_disabled('#prep')
+        assert p.is_enabled('#prep') and p.is_enabled('#pot')
+        assert mat(0)['y'] < min(pan(0)['y'],pot(0)['y'])
         shot('pot')
-        circle()
-        assert p.is_enabled('#prep')
-        assert p.get_attribute('#board','data-stage')=='2'
+        # Move both fingers in one event, then lift them together.
+        touch('Start',pan(-190),pot(104))
+        for i in range(1,18):
+            a=math.pi*i/8
+            touch('Move',pan(-190*math.cos(a)),pot(104*math.cos(a),104*math.sin(a)))
+        touch('End')
+        assert p.is_visible('#pot.melted')
+        assert p.evaluate('kitchen.game.fire.wide && kitchen.game.fire.hot && !kitchen.game.board.shell')
+        shot('both')
+        # Both items can be dragged onto the board in the same gesture.
+        touch('Start',pan(0),pot(0))
+        touch('Move',mat(-100),mat(100))
+        assert p.locator('.ingredient').count()==2
+        touch('End')
+        assert p.is_visible('#board.rolling') and p.is_disabled('#pot')
+        assert p.locator('#mat .portion').count()==1
+        assert p.locator('.ingredient').count()==0
+        p.tap('#pause');p.tap('#quit');p.tap('#playCafe')
         move(pan(-190),mat(0))
         assert p.locator('#mat .portion').count()==1
+        circle(mat)
+        assert not p.is_visible('#board.plating')
+        circle(pot)
+        assert p.is_visible('#pot.melted')
+        move(pot(0),plate(0))
+        assert p.is_visible('#pot.melted')
+        move(pot(0),mat(0))
+        assert p.is_visible('#board.rolling')
         touch('Start',pan(-195))
         touch('Move',pan(195))
         touch('Cancel')
@@ -62,7 +87,7 @@ with sync_playwright() as pw:
         assert p.is_disabled('#prep')
         assert p.locator('#mat .portion').count()==3
         shot('mixed')
-        circle()
+        circle(mat)
         assert p.is_visible('#board.plating')
         move(mat(0),pan(0))
         assert p.is_visible('#board.plating')
@@ -90,7 +115,7 @@ with sync_playwright() as pw:
           renderCafe();
         }""")
         shot('busy')
-        for q in ['#pause','#audio','#box','#boost','.pan','.guest','.bowl','#prep','#board']:
+        for q in ['#pause','#audio','#box','#boost','.pan','.guest','.bowl','#prep','#pot','#board']:
             r=p.locator(q).first.bounding_box()
             assert min(r['width'],r['height'])>=43.9,(w,q,r)
             assert p.locator(q).first.evaluate("""el=>{
@@ -100,6 +125,6 @@ with sync_playwright() as pw:
         p.tap('#box')
         assert p.is_visible('#box.accepted')
         assert not errors,errors
-        print(w,'OK: melt, mixed batch, cancel, missed drop, serve, hit areas',flush=True)
+        print(w,'OK: two fingers, independent transfers, mixed batch, cancel, missed drop, serve, hit areas',flush=True)
         p.close()
     browser.close()

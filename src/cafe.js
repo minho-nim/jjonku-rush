@@ -6,7 +6,7 @@ const boost=$('boost');
 const starIcon=picture('0 0 50 50','<path d="M25 3L32 17L47 20L36 31L38 46L25 39L11 46L14 31L3 20L18 17Z" stroke="#713613" stroke-width="3.5" fill="#ffd538"/><path d="M23 17L21 21L15 22" stroke="#fff8cb" stroke-width="3"/>','prize');
 $('starCount').innerHTML=starIcon.repeat(counterRules.starGoal);
 function fireFever(){
-  if(state.view!=='cafe'||state.paused||dragging||gesture||boost.disabled)return;
+  if(state.view!=='cafe'||state.paused||dragging||gestures.size||boost.disabled)return;
   kitchen.activate();handleEvents();
 }
 rushButton(boost,fireFever);
@@ -38,7 +38,8 @@ function openCafe(){
   counter.classList.remove('fever');
   controls.flat().forEach(b=>{b.dataset.order=''});
   previous=performance.now();
-  renderCafe();board.focus({preventScroll:true});
+  renderCafe();
+  if(matchMedia('(pointer:fine)').matches)pot.focus({preventScroll:true});
 }
 function cafeOver(){
   const g=kitchen.game;
@@ -75,6 +76,8 @@ function handleEvents(){
       case 'end':cafeOver();return;
       case 'melt':
         tipLeft=0;sfx('seal');break;
+      case 'poured':
+        tipLeft=0;sfx('take');break;
       case 'added':
         hintCafe((evt.roast==='crisp'?'바삭!':evt.roast==='burnt'?'탄 카다이프':'덜 바삭해요')+' 도마에 '+kitchen.game.board.portions.length+'알',720);
         sfx(evt.roast==='burnt'?'oops':'take');break;
@@ -127,7 +130,7 @@ function handleEvents(){
 }
 function tip(g){
   const hand=g.hand;
-  if(!g.fever&&!g.lock&&!dragging&&(g.fire.hot||g.board.ready||gesture))return prepGuide(g);
+  if(!g.fever&&!g.lock&&!dragging&&(g.fire.hot||g.pot.ready||g.board.ready||gestures.size))return prepGuide(g);
   if(!hand)return tipLeft>0&&!g.prep.progress?tipText:prepGuide(g);
   if(g.lock||tipLeft>0)return tipText;
   if(hand.flavors.length){
@@ -139,7 +142,7 @@ function tip(g){
     if(hand.flavors.length===1&&g.guests.some(v=>!v.away&&v.flavors.length===2&&v.flavors.includes(hand.flavors[0])))return '반반 주문은 다른 가루도 한 번 더!';
     return '주문을 보고 가루를 다시 골라요';
   }
-  if(!g.fever&&(g.board.portions.length||g.board.progress)&&g.board.portions.length+g.tray.filter(Boolean).length<=3)return prepGuide(g);
+  if(!g.fever&&(g.board.portions.length||g.board.shell||g.pot.progress)&&g.board.portions.length+g.tray.filter(Boolean).length<=3)return prepGuide(g);
   if(g.box?.active)return '상자에 담을 맛  ·  '+g.box.flavors.filter(f=>f!==null).map(f=>powderNames[f]).join(' + ');
   if(g.box)return '상자를 누르면 도전! 15초 안에 3개 포장';
   if(g.fever)return g.stars===counterRules.starGoal?'별 완주! 피버가 끝날 때까지 2배예요':'별 손님에게 주세요! 3명을 채우면 +600점';
@@ -346,7 +349,7 @@ function bounds(btn){
 }
 cafe.onpointerdown=e=>{
   const b=e.target.closest('button');
-  if(!b||b===prep||b===board||gesture||b.disabled||e.button!==0||dragging||state.paused)return;
+  if(!b||b.closest("#stations")||gestures.size||b.disabled||e.button!==0||dragging||state.paused)return;
   const row=+b.dataset.row,i=+b.dataset.slot;
   const placing=row===2&&!kitchen.game.tray[i];
   cafeAction(row,i);
@@ -379,11 +382,11 @@ function cafeKey(e){
     e.preventDefault();if(!e.repeat)fireFever();return;
   }
   if(['KeyZ','KeyX','KeyC'].includes(e.code)&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
-    if(!dragging&&!gesture&&!e.repeat)cafeAction(2,[1,0,2][['KeyZ','KeyX','KeyC'].indexOf(e.code)]);
+    if(!dragging&&!gestures.size&&!e.repeat)cafeAction(2,[1,0,2][['KeyZ','KeyX','KeyC'].indexOf(e.code)]);
     return;
   }
-  if(e.code==='Space'&&!kitchen.game.fever&&!e.target.matches('#pause,#audio,#full,#box,#boost')){
-    e.preventDefault();if(!e.repeat&&!gesture)tapPrep(e.shiftKey?0:undefined);return;
+  if((e.code==='Space'||e.code==='KeyV')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!kitchen.game.fever&&!e.target.matches('#pause,#audio,#full,#box,#boost')){
+    e.preventDefault();if(!e.repeat&&!gestures.size)tapPrep(e.code==='KeyV'?1:e.shiftKey?0:undefined);return;
   }
   const powder=['KeyA','KeyS','KeyD','KeyG','KeyH'].indexOf(e.code);
   const num=['Digit1','Digit2','Digit3','Digit4','Digit5'].indexOf(e.code);

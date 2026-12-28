@@ -8,13 +8,14 @@ const make=vm.runInNewContext(['src/config.js','src/counter.js'].map(f=>fs.readF
   c.advance(60000);
   assert.equal(g.left,60000);
   assert.equal(g.hand,null);
-  c.work(0,1);c.finishPan();c.work(2,1);
-  assert(!g.fire.hot&&!g.board.portions.length);
-  c.work(1,1);c.work(2,1);
-  assert.equal(g.board.progress,0);
-  c.work(0,1);c.work(2,1);
-  assert(!g.board.ready);
-  c.finishPan();c.finishPan();
+  c.work(0,1);c.work(1,.4);
+  assert(g.fire.hot&&g.pot.progress===.4);
+  c.finishPan();c.finishPan();c.pour();c.work(2,1);
+  assert(!g.fire.hot&&!g.board.shell&&g.board.portions.length===1);
+  c.work(1,.6);c.work(2,1);
+  assert(g.pot.ready&&!g.board.shell&&!g.board.progress);
+  c.pour();c.pour();
+  assert(g.board.shell&&!g.pot.ready&&!g.canMelt);
   c.work(2,.4);c.work(2,.6);
   assert(!g.hand&&g.board.ready);
   c.place(0);c.place(1);
@@ -28,7 +29,7 @@ const make=vm.runInNewContext(['src/config.js','src/counter.js'].map(f=>fs.readF
   for(const i of [0,2]){batch(c);c.dip(i);c.serve(i)}
   assert.equal(g.prep.stage,1);
   c.tap();c.advance(5100);
-  for(let i=0;i<13;i++)c.tap();
+  for(let i=0;i<14;i++)c.tap();
   assert.equal(g.hand.gold,false);
   c.advance(24000);
   assert.equal(g.lives,0);
@@ -36,8 +37,8 @@ const make=vm.runInNewContext(['src/config.js','src/counter.js'].map(f=>fs.readF
   c.pack();assert.equal(g.hand,null);
 }
 function batch(c){
-  for(let i=0;i<14;i++)c.tap();
-  assert(c.game.hand&&c.game.board.stage===1);
+  for(let i=0;i<15;i++)c.tap();
+  assert(c.game.hand&&!c.game.board.shell);
 }
 {
   const c=make(()=>0),g=c.game;
@@ -107,7 +108,7 @@ function batch(c){
 // Same speed bonus, different technique. A missed wish never voids a correct order.
 for(const [beat,grade,score,mood] of [[0,0,150,'unsure'],[240,3,270,'love']]){
   const c=make(),g=c.game;
-  for(let i=0;i<14;i++){c.tap();c.advance(beat)}
+  for(let i=0;i<15;i++){c.tap();c.advance(beat)}
   c.dip(1);c.serve(1);
   assert.equal(g.guests[1].reaction.grade,grade);
   assert.equal(g.guests[1].reaction.mood,mood);
@@ -119,7 +120,7 @@ for(const [beat,grade,score,mood] of [[0,0,150,'unsure'],[240,3,270,'love']]){
 {
   const c=make(),g=c.game;
   for(const i of [1,2]){
-    c.work(1,1,{radius:100,clockwise:true});
+    c.work(1,1,{radius:100,clockwise:true});c.pour();
     c.work(0,1,{min:60,max:510});c.advance(600);c.finishPan();
     c.work(2,.5,{radius:100,clockwise:true});
     c.work(2,.5,{radius:100,clockwise:false});c.place(0);
@@ -134,7 +135,7 @@ for(const [beat,grade,score,mood] of [[0,0,150,'unsure'],[240,3,270,'love']]){
 }
 for(const animal of [3,4])for(const extra of [true,false]){
   const c=make(),g=c.game;
-  for(let i=0;i<14;i++){c.tap();c.advance(250)}
+  for(let i=0;i<15;i++){c.tap();c.advance(250)}
   Object.assign(g.guests[0],{animal,flavors:[3,4]});
   c.dip(3);c.dip(4);if(extra)c.dip(4);
   c.serve(0);
@@ -211,7 +212,7 @@ console.log('OK: gesture steps, plate consumption, recovery, fever, half-and-hal
 const circle={radius:100,clockwise:true},sweep={min:60,max:500};
 for(const [ms,result] of [[449,'soft'],[450,'crisp'],[1350,'crisp'],[1351,'burnt']]){
   const c=make(),g=c.game;
-  c.work(1,1,circle);
+  c.work(1,1,circle);c.pour();
   c.work(0,1,sweep);c.advance(ms);
   assert.equal(c.roast(),result);
   c.finishPan();c.work(2,1,circle);c.place(2);
@@ -225,7 +226,7 @@ for(const [ms,result] of [[449,'soft'],[450,'crisp'],[1350,'crisp'],[1351,'burnt
 }
 for(const n of [1,2,3]){
   const c=make(),g=c.game;
-  c.work(1,1,circle);
+  c.work(1,1,circle);c.pour();
   for(let i=0;i<n;i++){
     c.work(0,1,i===1?null:sweep);c.advance(600);c.finishPan();
     assert.equal(g.board.portions[i].roast,i===1?'uneven':'crisp');
@@ -248,14 +249,14 @@ for(const n of [1,2,3]){
     c.serve(i);
     assert.equal(g.guests[i].reaction.grade,i===1?2:3);
     assert.equal(g.tray.filter(Boolean).length,i);
-    if(i===2){c.work(1,1);c.work(0,1);c.finishPan()}
+    if(i===2){c.work(1,1);c.pour();c.work(0,1);c.finishPan()}
   }
   assert.equal(g.sales,n);
   if(n===3)assert.equal(g.board.portions.length,1);
 }
 {
   const c=make(),g=c.game;
-  c.work(1,1);
+  c.work(1,1);c.pour();
   for(let i=0;i<4;i++){c.work(0,1);c.finishPan()}
   g.heat=4;c.activate();c.advance(6000);
   assert.equal(g.hand,null);
@@ -263,4 +264,32 @@ for(const n of [1,2,3]){
   for(let i=0;i<5;i++)c.tap();
   assert.equal(g.tray.filter(Boolean).length,3);
 }
-console.log('OK: melt first, manual transfer, roast thresholds, 1–3 portions, separate grades, reverse service, fever recovery');
+console.log('OK: parallel prep, manual transfer, roast thresholds, 1–3 portions, separate grades, reverse service, fever recovery');
+// A full board of fillings can wait for the pot. Heat stops at transfer.
+{
+  const c=make(),g=c.game;
+  for(let i=0;i<3;i++){
+    c.work(0,1,sweep);c.advance(550);c.finishPan();
+  }
+  assert(!g.canCook&&g.canMelt);
+  c.advance(1800);
+  assert(g.board.portions.every(v=>v.roast==='crisp'));
+  c.work(1,1,circle);c.work(2,1,circle);
+  assert(g.pot.ready&&!g.board.progress);
+  c.pour();c.work(2,1,circle);c.place(1);
+  assert.equal(g.perfectBatches,3);
+  assert(!g.canCook&&!g.canMelt);
+}
+// Hold both ingredients through fever, then use the board tap shortcut.
+{
+  const c=make(),g=c.game;
+  for(let i=0;i<4;i++){c.tap(0);c.tap(1);c.advance(200)}
+  g.heat=4;c.activate();c.advance(6000);
+  assert.equal(g.fire.heatMs,800);
+  assert(g.pot.ready&&!g.board.shell);
+  c.tap(2);
+  assert.equal(g.board.portions[0].roast,'crisp');
+  assert(!g.board.shell&&g.pot.ready);
+  c.tap(2);
+  assert(g.board.shell&&g.board.chewy);
+}

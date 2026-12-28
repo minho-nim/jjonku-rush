@@ -59,23 +59,26 @@ with sync_playwright() as p:
     assert page.locator('#menuButtons button').all_text_contents()==['러쉬 시작','게임 방법']
     hit('#playCafe')
     shot('first')
-    def batch(first=False):
-        box=page.locator('#mat').bounding_box()
+    def station(sel):
+        box=page.locator(sel).bounding_box()
         x,y=box['x']+box['width']/2,box['y']+box['height']/2
         unit=min(box['width']/580,box['height']/320)
-        circle=[(x+100*unit*math.cos(i*math.pi/8),y+100*unit*math.sin(i*math.pi/8)) for i in range(18)]
-        trace(circle,1)
-        assert page.get_attribute('#board','data-stage')=='2'
-        box=page.locator('#bench').bounding_box()
-        a,b=box['x']+box['width']/2,box['y']+box['height']/2
-        trace([(a-205*unit,b),(a+205*unit,b),(a-205*unit,b)])
+        return lambda dx=0,dy=0:(x+unit*dx,y+unit*dy)
+    def batch():
+        pot,board,pan=map(station,['#melt','#mat','#bench'])
+        def circle(at):
+            trace([at(100*math.cos(i*math.pi/8),100*math.sin(i*math.pi/8)) for i in range(18)],1)
+        circle(pot)
+        assert page.is_visible('#pot.melted')
+        trace([pot(),board()])
+        trace([pan(-205),pan(205),pan(-205)])
         page.wait_for_selector('#prep[data-roast=crisp]')
-        trace([(a,b),(x,y)])
-        trace(circle,1)
+        trace([pan(),board()])
+        circle(board)
         assert page.is_visible('#board.plating')
-        trace([(x,y),center('pan',0)])
+        trace([board(),center('pan',0)])
         assert page.locator('.pan:enabled').count()==1,page.inner_text('#guide')
-    batch(True)
+    batch()
     shot('trays')
     if '--coat' in sys.argv:
         x,y=center('bowl',1)

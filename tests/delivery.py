@@ -32,7 +32,7 @@ with sync_playwright() as p:
             # Vary only the recipe and freeze the clock between simulated customers.
             page.evaluate("""([i,flavors])=>{
               openCafe();
-              for(let n=0;n<14;n++)kitchen.tap();
+              for(let n=0;n<15;n++)kitchen.tap();
               kitchen.game.started=false;
               Object.assign(kitchen.game.guests[i],{id:10,flavors});
               handleEvents();
@@ -64,7 +64,9 @@ with sync_playwright() as p:
             if page.is_visible('.pan:enabled'):failures.append((a,b,'split drops',page.inner_text('#guide')))
         print(w, '65 deliveries, failures:',failures,flush=True)
         # Three separate transfers and one shared roll.
-        page.evaluate("openCafe()")
+        # Keep this bonus check independent of browser input latency. Only the
+        # simulated clock is stepped. All gestures still go through the DOM.
+        page.evaluate("openCafe();window.updateCafe=()=>{}")
         def path(selector,coords):
             box=page.locator(selector).bounding_box()
             unit=min(box['width']/580,box['height']/320)
@@ -72,10 +74,12 @@ with sync_playwright() as p:
             move([dict(x=center['x']+x*unit,y=center['y']+y*unit) for x,y in coords])
         circle=[(100*math.cos(i*math.pi/8),100*math.sin(i*math.pi/8)) for i in range(18)]
         sweep=[(-205,0),(205,0),(-205,0)]
-        path('#mat',circle)
+        path('#melt',circle)
+        hit('#board')
         for i in range(3):
             path('#bench',sweep)
-            page.wait_for_selector('#prep[data-roast=crisp]')
+            page.evaluate('kitchen.advance(600);handleEvents()')
+            assert page.is_visible('#prep[data-roast=crisp]')
             hit('#board')
         assert page.is_disabled('#prep') and page.locator('#mat .portion').count()==3
         path('#mat',circle)
@@ -93,7 +97,8 @@ with sync_playwright() as p:
             assert page.locator('.pan:enabled').count()==i
             assert page.get_attribute(f'.guest[data-slot="{i}"]','data-mood')=='love'
             if i==2:
-                path('#mat',circle)
+                path('#melt',circle)
+                hit('#board')
                 path('#bench',sweep)
                 hit('#board')
         assert page.locator('#mat .portion').count()==1
