@@ -1,7 +1,7 @@
 """Deliver from all five bowls to all seats with real mouse and touch events."""
 from playwright.sync_api import sync_playwright
 from itertools import combinations
-import sys
+import math,sys
 
 url=next((arg for arg in sys.argv if arg.startswith('http')),'http://127.0.0.1:3000/')
 with sync_playwright() as p:
@@ -38,7 +38,7 @@ with sync_playwright() as p:
               handleEvents();
             }""",[i,flavors])
         prepare(0,[0])
-        cookie,=pos('.pan')
+        cookie,=pos('.pan:enabled')
         guests=pos('.guest')
         bowls=pos('.bowl')
         failures=[]
@@ -51,18 +51,46 @@ with sync_playwright() as p:
                     else:
                         move([cookie,bowl])
                         move([cookie,guest])
-                    if not page.is_visible('#prep'):failures.append((i,f,mode,page.inner_text('#guide')))
+                    if page.is_visible('.pan:enabled'):failures.append((i,f,mode,page.inner_text('#guide')))
         for a,b in combinations(range(5),2):
             prepare(1,[a,b])
             move([cookie,bowls[b],bowls[a],guests[1]])
-            if not page.is_visible('#prep'):failures.append((a,b,'half',page.inner_text('#guide')))
+            if page.is_visible('.pan:enabled'):failures.append((a,b,'half',page.inner_text('#guide')))
             prepare(1,[a,b])
             move([cookie,bowls[a]])
             move([cookie,bowls[b]])
-            assert page.inner_text('.pan .tag')=='반반'
+            assert page.inner_text('.pan:enabled .tag')=='반반'
             move([cookie,guests[1]])
-            if not page.is_visible('#prep'):failures.append((a,b,'split drops',page.inner_text('#guide')))
+            if page.is_visible('.pan:enabled'):failures.append((a,b,'split drops',page.inner_text('#guide')))
         print(w, '65 deliveries, failures:',failures,flush=True)
+        # Three continuous return strokes, two pulls and one shared circle.
+        page.evaluate("openCafe()")
+        def path(selector,coords):
+            box=page.locator(selector).bounding_box()
+            unit=min(box['width']/580,box['height']/320)
+            center,=pos(selector)
+            move([dict(x=center['x']+x*unit,y=center['y']+y*unit) for x,y in coords])
+        path('#bench',[(-205,0)]+[(205,0),(-205,0)]*3)
+        assert page.is_disabled('#prep') and page.locator('#mat .portion').count()==3
+        path('#mat',[(0,0),(-190,0),(190,0)])
+        assert page.get_attribute('#board','data-stage')=='2'
+        assert page.locator('#rollBall .portion').count()==3
+        path('#mat',[(100*math.cos(i*math.pi/8),100*math.sin(i*math.pi/8)) for i in range(18)])
+        assert page.locator('.pan:enabled .tag').all_text_contents()==['명품']*3
+        for i in range(3):
+            hit(f'.pan[data-slot="{i}"]')
+            hit(f'.bowl[data-slot="{i}"]')
+        assert page.locator('.pan .tag').all_text_contents()==['코코아','딸기','말차']
+        for i in [2,1,0]:
+            if touch:hit(f'.pan[data-slot="{i}"]')
+            else:page.keyboard.press('xzc'[i])
+            hit(f'.guest[data-slot="{i}"]')
+            assert page.locator('.pan:enabled').count()==i
+            assert page.get_attribute(f'.guest[data-slot="{i}"]','data-mood')=='love'
+            if i==2:path('#bench',[(-205,0),(205,0),(-205,0)])
+        assert page.locator('#mat .portion').count()==1
+        assert page.inner_text('#cash')=='840점'
+        print(w,'three shared rolls, reverse service + fresh portion OK',flush=True)
         assert not errors,errors
         assert not failures
         page.close()

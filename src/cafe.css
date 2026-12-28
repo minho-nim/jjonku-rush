@@ -1,4 +1,4 @@
-/* Serving hatch, powder shelf and one serving plate */
+/* Serving hatch, powder shelf and three serving plates */
 #menuButtons #playCafe{font-size:clamp(26px,4.1dvh,56px)}
 main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
 #counter{--board:min(95vw,105dvh);--font:min(3dvh,4.5vw);font-size:var(--font)}
@@ -38,8 +38,9 @@ main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
 .patience{height:5.7%;width:71%;font-size:.95em;flex:none;box-shadow:0 .08em #ffdd9c;margin-top:-.12em}
 .impatient .patience i{background:#f55d48}
 .impatient .ticket{background:#ffccaf}
-.animal .happy,.animal .sad,.impatient .glad,.served .glad,.served .look,.leaving .glad,.leaving .ticket,.served .ticket,.leaving .patience,.served .patience{display:none}
-.impatient .sad,.leaving .sad,.served .happy{display:block}
+.animal .sad,.impatient .glad,.leaving .glad,.leaving .ticket,.served .ticket,.leaving .patience{display:none}
+.served .patience{visibility:hidden}
+.impatient .sad,.leaving .sad{display:block}
 .leaving .visitor{animation:depart .75s ease-in forwards}
 .aim .visitor{scale:1.06;filter:drop-shadow(0 0 .18em #fff)}
 #cafe .dish{width:88%;height:73%;overflow:visible;filter:drop-shadow(0 3px #ad5d2b40)}
@@ -174,13 +175,11 @@ main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
 #starCount svg{width:.72em;height:.72em;opacity:.5;filter:grayscale(.96)}
 #starCount .got{opacity:1;filter:none;animation:stamp .23s ease-out}
 .badge{display:none;position:absolute;z-index:3;right:9%;bottom:45%;width:1.92em;height:1.92em;filter:drop-shadow(0 2px #ad5c25)}
-.badge svg,.token svg,.bite svg{width:100%;height:100%;display:block}
+.badge svg,.token svg{width:100%;height:100%;display:block}
 .target .badge{display:block;animation:charge .47s infinite alternate}
 .target .ticket{box-shadow:0 0 0 .12em #ffca37,0 .19em #bb7127}
 .fever .target .visitor{filter:drop-shadow(0 0 .35em #fff56b)}
 .visitor{position:relative}
-.bite{position:absolute;bottom:4%;width:35%;height:46%;left:32.5%}
-.served .visitor{animation:chomp .58s ease-out}
 .crumb,.token{position:absolute;translate:-50% -50%;pointer-events:none}
 .crumb{width:.36em;height:.33em;border-radius:47% 28% 45% 35%;border:.065em solid #803814}
 .token{width:1.8em;height:1.8em}
@@ -188,7 +187,6 @@ main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
 #counter:has(.jackpot) #guide{visibility:hidden}
 @keyframes stamp{0%{scale:.5}50%{scale:1.25}100%{scale:1}}
 @keyframes charge{from{scale:.96;rotate:-3deg}to{scale:1.045;rotate:3deg}}
-@keyframes chomp{0%{transform:scale(1)}18%{transform:scale(1.1,.82)}44%{transform:translateY(-10%) scale(.94,1.09) rotate(4deg)}67%{transform:scale(1.05,.94)}100%{transform:scale(1)}}
 @media(max-aspect-ratio:3/4){
  .badge{right:1%}
  #boost:enabled{height:min(88%,2.45em);font-size:.93em}
@@ -208,16 +206,13 @@ main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
 #cafe .ticket .cookie{height:1.42em;width:1.45em}
 .ticket small{font-size:.8em;color:#914024}
 #cafe .visitor{height:min(61%,30vw)}
-#cafe .served .ticket{display:flex;font-size:.92em;min-height:2.8em;animation:stamp .22s ease-out}
+#cafe .served .ticket{display:flex;font-size:.92em;min-height:2.8em;}
 .served .ticket strong{font-size:.93em}
 .served .ticket small{margin-top:.15em}
-.animal .adoring,.animal .unsure,[data-mood="love"] .happy,[data-mood="unsure"] .happy{display:none}
-[data-mood="love"] .adoring,[data-mood="unsure"] .unsure{display:block}
 [data-mood="love"] .ticket{background:#ffd9d0}
 [data-mood="smile"] .ticket{background:#e8f9bc}
 [data-mood="unsure"] .ticket{background:#ede5da}
 [data-mood="unsure"] .visitor{animation:none;rotate:-5deg}
-[data-mood="love"] .visitor{animation:chomp .45s ease-out 2}
 #cafe .bowl{width:20%}
 #cafe .dish{width:98%;height:min(69%,14vw)}
 .bowlLabel{font-size:.91em;padding-inline:.4em;translate:0 0}
@@ -238,3 +233,40 @@ main[data-view="cafe"] .prop,main[data-view="cafe"] #napkin{display:none}
  .shipping #cafe .ticket{font-size:.78em;padding-block:0 .06em}
  .shipping #cafe .visitor{height:49%}
 }
+
+/* 110 ms to contact, two short chews, then hold the expression until refill. */
+.animal .chew,.animal .morsel,.animal .crunch{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .served .animal{--squash:.94;--bounce:-1%;transform-origin:50% 90%;animation:biteDown .55s ease-out}
+ [data-grade="1"] .animal{--squash:.9;--bounce:-2%}
+ [data-grade="2"] .animal{--squash:.85;--bounce:-4%}
+ [data-grade="3"] .animal{--squash:.8;--bounce:-6%}
+ .served .ears{transform-origin:90px 70px;animation:earFlick .4s .11s ease-out}
+ .served .paw{animation:reach .38s ease-in-out}
+ .served .morsel{transform-origin:90px 108px;animation:mouthful .2s ease-in forwards}
+ .served .chew{animation:chewing .38s step-end}
+ .served .verdict{animation:savour .38s step-end}
+ .served .blush{transform-origin:90px 102px;animation:puff .14s .11s ease-in-out 2}
+ .served .crunch{animation:scatter .31s .11s ease-out}
+ .served .twinkle{transform-origin:90px 65px;animation:gleam .34s .38s ease-out 2}
+ #cafe .served .ticket{animation:review .21s .31s ease-out backwards}
+}
+@keyframes review{0%{opacity:0;transform:translateY(.55em)}70%{transform:translateY(-.12em)}}
+@keyframes biteDown{
+ 20%{transform:scale(1.065,var(--squash))}
+ 45%{transform:translateY(var(--bounce)) scale(.965,1.05)}
+ 68%{transform:scale(1.03,.95)}
+ 84%{transform:translateY(var(--bounce))}
+}
+@keyframes earFlick{35%{transform:scale(1.18,.82)}65%{transform:scale(.96,1.03)}}
+@keyframes reach{30%,57%{transform:translate(var(--reach),-13px)}}
+@keyframes mouthful{
+ 0%{transform:translateY(36px) scale(.75) rotate(-14deg);opacity:1}
+ 55%{transform:scale(1.06,.82);opacity:1}
+ 100%{transform:scale(.12);opacity:0}
+}
+@keyframes chewing{0%{opacity:1}100%{opacity:0}}
+@keyframes savour{0%{opacity:0}100%{opacity:1}}
+@keyframes puff{50%{transform:scale(1.14,1.38)}}
+@keyframes scatter{0%{opacity:1}60%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+@keyframes gleam{50%{transform:scale(1.07,1.17)}}

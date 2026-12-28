@@ -29,7 +29,7 @@ function cookieImage(f=5,second=-1,expression=true,quality=null){
   if(quality&&!quality[2])art=group('transform="translate(4 20) rotate(-9 50 50) scale(.96 .74)"',art);
   return picture('0 0 100 100',art,'cookie');
 }
-function guestImage(animal){
+function guestImage(animal,reaction=null){
   const c=['#fff8ec','#e4a26b','#ffbb74','#faf1d4','#f5a9a4'][animal];
   const cheek='#fe978a',cream='#fff2da',outline='#673822';
   const e=(x,y,a,b,col)=>ellipse(x,y,a,b,col,outline,4);
@@ -44,26 +44,54 @@ function guestImage(animal){
     ][animal];
     ears+=group('transform="translate('+(side===1?0:180)+' 0) scale('+side+' 1)"',ear);
   }
-  let face=ears+e(90,90,70,55,c);
+  let face=group('class="ears"',ears)+e(90,90,70,55,c);
   if(animal===2)face+=line('M76 40l3 13m11 -14v16m13 -15 -2 13','#c97c3d',6);
   if(animal===1)face+=ellipse(90,106,27,20,cream);
   if(animal===3)face+=ellipse(61,86,17,20,'#6e4534')+ellipse(119,86,17,20,'#6e4534');
-  for(const x of [61,119]){
-    face+=group('class="look"',ellipse(x,86,6.7,9,'#452118')+ellipse(x-2,82,2.6,3,'white'));
-    face+=ellipse(x===61?44:136,102,12,7,cheek)+line('M'+(x===61?40:132)+' 100l-2 4m8 -4 -2 4','#ffd9bd',2);
-  }
-  face+=group('class="glad"',line('M79 97Q90 103 101 97Q90 125 79 97Z',rim,3.4,'#ff816d'))+
-    group('class="sad"',line('M80 106Q90 93 100 106M49 68l15 6m67 -6 -15 6',rim,4))+
-    group('class="happy"',line('M51 87q10 -18 20 0M109 87q10 -18 20 0M79 98Q90 124 101 98',rim,4));
-  for(const x of [61,119]){
-    face+=group('class="adoring" transform="translate('+x+' 86)"',line('M0 13Q-21 0 -12 -10Q-6 -16 0 -7Q6 -16 12 -10Q21 0 0 13Z','#853121',2.6,'#ff6472')+ellipse(-7,-6,2,2,'#fff'));
-    face+=group('class="unsure"',line('M'+(x-8)+' 87h16M'+(x-6)+' 75l9 -3',rim,3.7));
-  }
-  face+=group('class="adoring"',line('M77 99Q90 104 103 99Q90 129 77 99Z',rim,3.4,'#ff7963'))+
-    group('class="unsure"',line('M79 106q5 -5 11 0t11 0',rim,3.7)+line('M140 69q-13 17 0 18q11 -2 0 -18','#357794',2,'#93e0ff'));
   if(animal===4)face+=e(90,103,19,13,'#f4868b')+ellipse(84,103,2.5,5,rim)+ellipse(96,103,2.5,5,rim);
-  face+=e(42,136,17,12,c)+e(138,136,17,12,c);
-  return picture('0 0 180 154',face,'animal');
+  const mouth=art=>animal===4?group('transform="translate(18 52) scale(.8 .69)"',art):art;
+  const ink=animal===3?cream:rim;
+  const {mood,grade}=reaction||{};
+  let eyes='',paws='';
+  for(const x of [61,119]){
+    const left=x===61,b=left?44:136;
+    face+=group('class="blush"',ellipse(b,102,mood==='love'?16:12,mood==='love'?10:7,cheek)+line('M'+(b-4)+' 100l-2 4m8 -4 -2 4','#ffd9bd',2));
+    if(mood==='love'){
+      eyes+=group('transform="translate('+x+' 86)"',line('M0 13Q-21 0 -12 -10Q-6 -16 0 -7Q6 -16 12 -10Q21 0 0 13Z','#853121',2.6,'#ff6472')+ellipse(-7,-6,2,2,'#fff'));
+    }else if(mood==='smile'){
+      eyes+=line('M'+(x-10)+' 87q10 -18 20 0',ink,5);
+    }else if(mood==='unsure'){
+      eyes+=line('M'+(x-8)+' 87h16M'+(x-6)+' 75l9 -3',ink,4);
+    }else{
+      eyes+=ellipse(x,86,6.7,9,'#452118')+ellipse(x-2,82,2.6,3,'white');
+    }
+    paws+=group('class="paw" style="--reach:'+(left?22:-22)+'px"',e(left?42:138,136,17,12,c));
+  }
+  const grin=line('M79 97Q90 103 101 97Q90 125 79 97Z',rim,3.4,'#ff816d');
+  if(!reaction){
+    face+=eyes+group('class="glad"',mouth(grin))+
+      group('class="sad"',mouth(line('M80 106Q90 93 100 106',rim,4))+line('M49 68l15 6m67 -6 -15 6',rim,4));
+  }else{
+    const expressions={
+      unsure:line('M79 106q5 -5 11 0t11 0',rim,3.7),
+      content:line('M80 101q10 12 20 0',rim,4),
+      smile:grin,
+      love:line('M74 98Q90 104 106 98Q103 119 90 120Q77 119 74 98Z',rim,3.4,'#ff7963')
+    };
+    if(mood==='unsure')eyes+=line('M140 63q-15 20 0 21q13 -2 0 -21','#357794',2,'#93e0ff');
+    if(mood==='love')eyes+=group('class="twinkle"',line('M14 52l4 11 9 3-9 3-4 11-4-11-8-3 8-3ZM163 39l4 12 10 4-10 3-4 12-4-12-9-3 9-4Z','#a34c19',2.4,'#fff45d'));
+    face+=group('class="verdict"',eyes+mouth(expressions[mood]))+
+      group('class="chew"',line('M51 77l17 9-17 5M129 77l-17 9 17 5',ink,4.5)+mouth(line('M81 103q5 6 9 0q4 6 9 0',rim,4)));
+    // Keep the served portion here. The next plate may already be selected.
+    const [a,b]=reaction.flavors;
+    face+=group('class="morsel"',cookieImage(a,b,false,reaction.quality).replace('<svg ','<svg x="53" y="74" width="74" height="74" '));
+    for(let i=0;i<2+grade*3;i++){
+      const dx=(i%2?1:-1)*(45+grade*9+(i*7)%24),dy=28-(i*37)%92;
+      const color=[cafeColors[i%2?b??a:a],'#f7ce68','#acd05c'][i%3];
+      face+=group('class="crunch" style="--dx:'+dx+'px;--dy:'+dy+'px"',ellipse(90,109,5,3.7,color,rim,1.4));
+    }
+  }
+  return picture('0 0 180 154',face+paws,'animal');
 }
 function powderBowl(i){
   const c=cafeColors[i],light=cafeLight[i],shadow=cafeShade[i];

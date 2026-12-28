@@ -1,42 +1,55 @@
-/* A large, fixed gesture surface keeps the tickets and clock in sight. */
-#cafe #prep{position:absolute;top:43%;height:48%;width:100%;border-radius:0;cursor:grab}
-#cafe #prep:active{cursor:grabbing}
-#bench{position:absolute;top:12%;height:82%;width:100%;left:0}
-#bench .prepArt{width:100%;height:100%;overflow:visible}
-#steps{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:center;gap:.3em;font-size:.98em}
-#steps span{position:relative;line-height:1.25;padding:.15em .63em;border:2px solid transparent;border-radius:2em;color:#955637}
-#steps .now{color:var(--ink);border-color:#743415;background:#ffe465;box-shadow:0 .14em #ae5c2e}
-#steps .done{color:#565c21;background:#e7f2a1}
-#steps span+span:before{content:'';position:absolute;top:40%;left:-.45em;width:.24em;height:.24em;rotate:45deg;border:solid #8a4a27;border-width:.12em .12em 0 0}
-#progress{display:block;position:absolute;bottom:1%;width:52%;height:.61em;border:2px solid var(--ink);border-radius:5em;overflow:hidden;background:#fff4d6}
-#progress i{display:block;width:100%;height:100%;transform-origin:left;background:#8aca50}
-.bonus #progress i{background:#ffbe25}
-#prep .cue{animation:nudge .68s ease-in-out alternate infinite}
+/* From the front edge of the counter toward the guests: pan, board, plates, powders. */
+#counter:after{top:69%;background-size:4.8dvh 4.8dvh}
+#cafe #bowlRow{top:42.6%;height:12.4%}
+#cafe .dish{height:65%;width:94%}
+#cafe .bowlLabel{font-size:.84em;line-height:1;padding:.08em .33em}
+#cafe #panRow{top:55.9%;height:13%;align-items:center;justify-content:center}
+#panRow:before{content:'';position:absolute;inset:0 0 1%;background:#ffdc9c;border:.13em solid #9f512c;border-radius:1em;box-shadow:inset 0 .16em #fff2c5,inset 0 -.24em #e5a365,0 .17em #9d522a}
+#cafe .pan{width:32%;height:96%;justify-content:flex-start}
+#cafe .plate{height:76%;width:90%}
+#cafe .pan .bake{height:65%;top:2%;width:68%;left:16%;translate:0 0;scale:1}
+#cafe .pan .tag{font-size:.76em;bottom:5%;padding:.04em .53em;line-height:1.08}
+#cafe .pan:disabled{cursor:default}
+.pan:disabled .plate{opacity:.65}
+.pan:disabled .tag{visibility:hidden}
+.pan:first-child{order:1}
+.pan:last-child{order:2}
+.pan[aria-pressed=true] .tag{background:#ffdf54}
+.pan[aria-pressed=true] .plate{filter:drop-shadow(0 -.13em #fff7cb) drop-shadow(0 .15em #df7529)}
+#cafe .pan[aria-pressed=true] .bake{translate:0 -5%;scale:1.07}
+#cafe .pan[aria-pressed=true]:before{content:'';position:absolute;top:28%;right:85%;height:.65em;width:.51em;background:#e35231;clip-path:polygon(0 0,100% 50%,0 100%)}
+.dragging .pan:not([aria-pressed=true]) .bake{visibility:visible}
+.pan:enabled .bake .cookie{animation:stamp .18s ease-out}
+#cafe #stations{top:70.4%;height:22%;justify-content:space-between}
+#stations:after{content:'';position:absolute;left:50%;top:13%;height:77%;border-left:2px dashed #a5573566}
+#cafe #stations button{width:49.5%;cursor:grab;justify-content:center}
+#cafe #stations button:active{cursor:grabbing}
+#cafe #stations button:disabled{cursor:default;color:inherit}
+.stationTitle{font-size:.92em;position:absolute;top:0;line-height:1.25;color:#5b291b;paint-order:stroke fill;-webkit-text-stroke:.22em #fff3d4}
+#bench,#mat{width:99%;height:71%;position:absolute;top:17%}
+.prepArt{height:100%;width:100%;overflow:visible}
+#stations .meter{position:absolute;bottom:3%;width:70%;height:min(.55em,1.2dvh);min-height:5px;background:#fff9e7;border:.085em solid #71391f;border-radius:1em;overflow:hidden}
+.meter i{display:block;width:100%;height:100%;transform-origin:left;background:#ec8d2c;transform:scaleX(0)}
+#board .meter i{background:#86bd3e}
+#stations button:disabled .meter{visibility:hidden}
+#stations button:disabled .cue{opacity:0}
+#stations button:enabled .cue{animation:nudge .68s ease-in-out alternate infinite}
+#stations button:disabled .stationTitle{color:#8a5640}
 @keyframes nudge{to{opacity:.55}}
-#cafe .plate{height:73%;width:96%}
-#cafe .pan .bake{height:60%;top:1%;width:66%;left:17%}
-.pan[data-status="grade3"] .tag{background:#ffed61}
-.pan[data-status="grade3"] .bake{filter:drop-shadow(0 0 .4em #ffe853)}
-#cafe .pan:enabled .bake{animation:stamp .18s ease-out}
-@media(max-aspect-ratio:3/4){
- #cafe #prep{height:46%;top:43.5%}
- #steps{top:2%;font-size:.92em;gap:.18em}
- #steps span{padding-inline:.46em}
- #progress{bottom:4%;width:65%}
- #cafe .pan .bake{height:49%;top:5%}
- #cafe .plate{height:65%}
-}
-@media(max-height:490px) and (orientation:landscape){
- #steps{font-size:.87em}
- #progress{border-width:1px}
- #panelText li{line-height:1.1}
-}
-#fast{position:absolute;left:78%;bottom:0;line-height:1;font-size:.82em;white-space:nowrap;color:#8b461c;-webkit-text-stroke:.25em #fff3d4;paint-order:stroke fill}
+#guide{top:94.4%;font-size:1em}
 #carry.extra{filter:drop-shadow(0 0 .32em #fff56a)}
 @media(max-aspect-ratio:3/4){
- #fast{bottom:3.4%;left:80%;font-size:.77em}
- #progress{width:57%}
+ #guide{font-size:.94em}
+ #cafe #stations{top:71%;height:21%}
+ #cafe .pan .tag{font-size:.82em}
 }
-@media(max-height:600px) and (orientation:portrait){
+@media(max-height:610px){
+ #cafe .pan .tag,#cafe .bowlLabel{font-size:max(10px,.74em);border-width:1px;box-shadow:none}
+ #cafe .pan .tag{bottom:2%}
+ #cafe .plate{height:69%}
+ #cafe .pan .bake{height:57%}
+ #stations .stationTitle{font-size:.8em}
+ #guide{font-size:.85em}
+ #stations .meter{border-width:1px;bottom:0}
  dialog[data-mode="help"] li{margin-bottom:.3em}
 }

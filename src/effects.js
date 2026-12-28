@@ -1,6 +1,6 @@
 // Short Web Audio transients for the pan, powder and cookie. No sampled assets.
 let audioContext,noiseBuffer,output;
-function sfx(kind='pop',streak=0){
+function sfx(kind='pop',streak=0,grade=2){
   if(muted)return;
   try{
     const ac=audioContext??=new AudioContext();
@@ -49,11 +49,17 @@ function sfx(kind='pop',streak=0){
       case 'fever':grit(2400,.38,.23);pulse(145,1270,.29,.23);pulse(210,75,.19,.2,.12);break;
       case 'sell':case 'star':case 'jackpot':{
         const pitch=750+Math.min(streak,12)*46;
-        pulse(296,88,.13,.29);
-        grit(2200,.075,.33);grit(4900,.065,.17,.036);grit(1800,.06,.14,.065);
-        pulse(pitch,pitch*1.17,.19,.14,.045);
-        if(kind!=='sell')pulse(2010,1960,.27,.092,.094);
-        if(kind==='jackpot'){grit(3500,.28,.18,.14);pulse(540,1630,.26,.15,.135)}
+        // The jaws close 110 ms after the plate leaves the player's hand.
+        pulse(325,540,.072,.09);
+        pulse(186+grade*47,72,.135,.17+grade*.045,.11);
+        grit(840+grade*600,.103,.19+grade*.065,.11);
+        for(let i=0;i<grade;i++){
+          grit(4800-i*930,.058,.17+i*.039,.135+i*.023);
+        }
+        if(grade>0)pulse(310,126,.085,.11,.214);
+        if(grade>=2)pulse(pitch,pitch*1.17,.16,.106,.265);
+        if(grade===3||kind!=='sell')pulse(2010,1960,.17,.082,.318);
+        if(kind==='jackpot'){grit(3500,.23,.18,.15);pulse(540,1630,.23,.15,.18)}
         break;
       }
       case 'yay':pulse(575,1230,.24,.13);break;
@@ -95,23 +101,12 @@ function crumbs(el,color,count,spread){
   }
 }
 function delivery(guest,order){
-  const {star,jackpot,flavors,gold,special}=order;
+  const {star,jackpot,grade}=order;
   spring($('cash'));
-  sfx(jackpot?'jackpot':star||order.mood==='love'?'star':order.mood==='unsure'?'pop':'sell',kitchen.game.chain);
+  sfx(jackpot?'jackpot':star?'star':'sell',kitchen.game.chain,grade);
   if(calm.matches)return;
   const face=guest.querySelector('.visitor');
   const rect=face.getBoundingClientRect();
-  const bite=document.createElement('span');
-  bite.className='bite';
-  bite.innerHTML=cookieImage(flavors[0],flavors[1],false,kitchen.game.quality);
-  face.append(bite);
-  motion(bite,[
-    {transform:'translateY(55%) scale(.55) rotate(-20deg)'},
-    {transform:'translateY(0) scale(1.1)',offset:.34},
-    {transform:'translateY(-14%) scale(.86)',offset:.67},
-    {transform:'translateY(-20%) scale(0)'}
-  ],310,true);
-  crumbs(face,star?'#ffcc28':cafeColors[flavors[0]],star?15:gold||special?11:7,.63);
   if(star){
     const target=$('starCount').children[kitchen.game.stars-1].getBoundingClientRect();
     const token=document.createElement('span');

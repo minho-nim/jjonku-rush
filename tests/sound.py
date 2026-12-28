@@ -17,4 +17,19 @@ with sync_playwright() as p:
         print(kind,round(peak,3))
         assert peak==0 if kind=='muted' else .01<peak<1
         assert tail<.001
+    energy=page.evaluate("""async ()=>{
+      const levels=[];
+      for(let grade=0;grade<4;grade++){
+        audioContext=new OfflineAudioContext(1,28800,48000);
+        output=null;muted=false;
+        sfx('sell',1,grade);
+        const samples=(await audioContext.startRendering()).getChannelData(0);
+        const energy=(start,end)=>samples.slice(start*48,end*48).reduce((s,x)=>s+x*x,0);
+        levels.push(energy(110,240));
+        if(energy(86,109)>.001||energy(530,600)>.001)throw Error('unexpected bite timing');
+      }
+      return levels;
+    }""")
+    assert all(a<b for a,b in zip(energy,energy[1:])),energy
+    print('bite energy',energy)
     browser.close()

@@ -68,11 +68,18 @@
  <div id="guestRow"></div>
  <div id="bowlRow"></div>
  <div id="panRow"></div>
- <button id="prep" type="button" aria-describedby="guide">
-  <span id="steps"><span>카다이프 볶기</span><span>피 늘리기</span><span>굴리기</span></span>
-  <span id="bench"></span>
-  <span id="progress"><i></i></span><span id="fast"></span>
-</button>
+ <div id="stations">
+   <button id="prep" type="button" aria-describedby="guide" aria-label="카다이프 볶기">
+     <span class="stationTitle">카다이프 볶기</span>
+     <span id="bench"></span>
+     <span class="meter"><i></i></span>
+   </button>
+   <button id="board" type="button" aria-describedby="guide">
+     <span class="stationTitle"></span>
+     <span id="mat"></span>
+     <span class="meter"><i></i></span>
+   </button>
+ </div>
 </div>
 <div id="guide" role="status"></div>
 <div id="carry" hidden></div>

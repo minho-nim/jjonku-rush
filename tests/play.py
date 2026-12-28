@@ -38,14 +38,14 @@ with sync_playwright() as p:
         page.reload()
         assert page.get_attribute('#audio','aria-pressed')=='false'
         page.keyboard.press('Space')
-        check('first','#guide','#steps','#cash')
+        check('first','#guide','#stations','#cash')
         for i in range(10):
-            if w<500:page.tap('#prep')
+            if w<500:page.tap('#prep' if i<4 else '#board')
             else:page.keyboard.press('Space')
-            if i==3:check('stretch','#bench')
-            if i==5:check('round','#bench')
-        assert page.locator('.pan').count()==1
-        check('serve','.pan .tag','#cash')
+            if i==3:check('stretch','#mat')
+            if i==5:check('round','#mat')
+        assert page.locator('.pan:enabled').count()==1
+        check('serve','.pan:enabled .tag','#cash')
         for key in 'sw':page.keyboard.press(key)
         assert 150<=int(page.inner_text('#cash')[:-1])<=270
         page.keyboard.press('Escape')

@@ -1,4 +1,4 @@
-// One work surface, one cookie. The coating belongs to the cookie across gestures.
+// The pan adds one portion. A shared pull and roll finish only the portions on the board.
 function makeCounter(random=Math.random){
   const cfg=counterRules;
   const tastes=powderNames.length;
@@ -7,7 +7,13 @@ function makeCounter(random=Math.random){
     left:cfg.duration, lives:cfg.hearts, sales:0, score:0, chain:0, peak:0,
     heat:0, fever:0, target:-1, stars:0, jackpots:0, lock:0, started:false, ended:false, lost:0,
     quality:[false,false,false], perfectBatches:0, pleased:0, tips:0,
-    prep:beginBatch(), batches:0,
+    fire:beginBatch(), board:null, tray:[null,null,null], batches:0,
+    get prep(){return this.board||this.fire},
+    get canCook(){
+      const board=this.board;
+      return !this.fever&&(!board||board.stage===1&&!board.progress)&&
+        this.tray.filter(Boolean).length+(board?.portions.length||0)<3;
+    },
     guests:[], hand:null, specials:0, box:null, boxes:0
   };
   const events=[];
@@ -40,12 +46,25 @@ function makeCounter(random=Math.random){
   }
   function beginBatch(){
     return {stage:0,progress:0,left:0,right:0,elapsed:0,
-      made:[],edges:[false,false],pulls:[false,false],turn:[0,0],
+      portions:[],edges:[false,false],pulls:[false,false],turn:[0,0],
       taps:0,onBeat:0,lastTap:0};
   }
-  function readyCookie(gold){
-    game.prep=null;
-    game.hand={flavors:[],gold,extra:false};
+  function select(i){
+    if(game.ended||game.lock||!game.tray[i])return;
+    game.hand=game.tray[i];
+    game.quality=game.hand.quality;
+  }
+  function readyCookie(quality,gold){
+    const i=game.tray.indexOf(null);
+    if(i<0)return;
+    game.tray[i]={flavors:[],gold,extra:false,quality};
+    if(!game.hand)select(i);
+  }
+  function refill(){
+    game.hand=null;
+    const i=game.tray.findIndex(Boolean);
+    if(i>=0)select(i);
+    else if(game.fever)readyCookie(game.quality,true);
   }
   // Stage 0 uses travel across the pan, stage 1 uses two independent pulls,
   // stage 2 uses angular travel. Values are fractions of the gesture goal.
@@ -57,8 +76,10 @@ function makeCounter(random=Math.random){
     return Math.max(...p.turn)>=.75;
   }
   function work(stage,amount,side,sample){
-    const p=game.prep;
-    if(!p||game.ended||stage!==p.stage||!(amount>0))return;
+    const p=stage===0?game.fire:game.board;
+    if(!p||game.ended||game.lock||game.fever||stage!==p.stage||!(amount>0))return;
+    if(stage===2&&p.portions.length>game.tray.filter(v=>!v).length)return;
+    if(stage===0&&!game.canCook)return;
     game.started=true;
     if(sample){
       if(stage===0){
@@ -76,20 +97,30 @@ function makeCounter(random=Math.random){
       p.progress=(p.left+p.right)/2;
     }else p.progress=Math.min(1,p.progress+amount);
     if(p.progress<1-1e-6)return;
-    p.made.push(earned(p));
-    p.taps=p.onBeat=0;
-    p.progress=0;
-    if(++p.stage===3){
+    const skill=earned(p);
+    if(stage===0){
+      const board=game.board??={...beginBatch(),stage:1};
+      board.portions.push({crisp:skill,start:board.elapsed-p.elapsed});
+      game.fire=beginBatch();
+      emit('step',1);
+    }else if(stage===1){
+      p.chewy=skill;
+      p.stage=2;p.taps=p.onBeat=p.progress=0;
+      emit('step',2);
+    }else{
+      for(const portion of p.portions){
+        const quality=[portion.crisp,p.chewy,skill];
+        if(quality.every(Boolean))game.perfectBatches++;
+        readyCookie(quality,p.elapsed-portion.start<=cfg.batchBonusTime);
+      }
       game.batches++;
-      game.quality=p.made;
-      if(game.quality.every(Boolean))game.perfectBatches++;
-      readyCookie(p.elapsed<=cfg.batchBonusTime);
+      game.board=null;
       emit('batch',-1);
-    }else emit('step',p.stage);
+    }
   }
-  function tap(){
-    const p=game.prep;
-    if(!p||game.ended)return;
+  function tap(stage=game.prep.stage){
+    const p=stage===0?game.fire:game.board;
+    if(!p||p.stage!==stage||game.ended||game.lock||game.fever||(!stage&&!game.canCook))return;
     const interval=p.elapsed-p.lastTap;
     p.lastTap=p.elapsed;
     if(!p.taps||(interval>=cfg.beatMin&&interval<=cfg.beatMax))p.onBeat++;
@@ -119,11 +150,8 @@ function makeCounter(random=Math.random){
     breakChain();game.lock=cfg.missDelay;game.hand.flavors=[];game.hand.extra=false;emit('wrong',i);
   }
   function useCookie(){
-    if(game.fever)readyCookie(true);
-    else{
-      game.hand=null;
-      game.prep=beginBatch();
-    }
+    game.tray[game.tray.indexOf(game.hand)]=null;
+    refill();
   }
   function countOrder(count){
     game.sales+=count;game.chain++;
@@ -140,9 +168,9 @@ function makeCounter(random=Math.random){
     game.target=waiting.length?waiting[pick(waiting.length)]:-1;
   }
   function activate(){
-    if(game.ended||game.heat!==cfg.streak||game.fever)return;
+    if(game.ended||game.lock||game.heat!==cfg.streak||game.fever)return;
     game.heat=0;game.fever=cfg.fever;game.stars=0;
-    if(!game.hand)readyCookie(true);
+    if(!game.hand)refill();
     assignStar();
     emit('fever',-1);
   }
@@ -194,8 +222,8 @@ function makeCounter(random=Math.random){
     const wish=wishes[g.animal];
     const match=wish.skill===undefined?h.extra===wish.extra:game.quality[wish.skill];
     const grade=game.quality.filter(Boolean).length;
-    const mood=!match||grade===0?'unsure':grade===3?'love':'smile';
-    const comment=!match?wish.miss:grade===0?'조금 아쉬워':grade===3?'인생 쫀쿠!':wish.praise;
+    const mood=match?['unsure','content','smile','love'][grade]:'unsure';
+    const comment=match?['조금 아쉬워',wish.okay,wish.praise,wish.best][grade]:wish.miss;
     const tip=match?cfg.preferenceTip:0;
     if(match)game.tips++;
     if(mood==='love')game.pleased++;
@@ -203,7 +231,7 @@ function makeCounter(random=Math.random){
       (g.wait>g.total*.6?cfg.quickTip:0)+Math.min(cfg.maxBonus,game.chain*cfg.chainStep))*(game.fever?2:1);
     game.score+=points;
     g.away=cfg.refill;
-    g.reaction={mood,comment,points,tip,grade};
+    g.reaction={mood,comment,points,tip,grade,flavors:h.flavors,quality:game.quality};
     useCookie();
     const star=game.target===i;
     const jackpot=star&&++game.stars===cfg.starGoal;
@@ -221,11 +249,17 @@ function makeCounter(random=Math.random){
     if(!game.left){end();return}
     updateBox(dt);
     game.lock=Math.max(0,game.lock-dt);
-    if(game.prep)game.prep.elapsed+=dt;
+    if(game.board)game.board.elapsed+=dt;
+    if(game.canCook&&(!game.hand&&!game.board||game.fire.progress))game.fire.elapsed+=dt;
     const wasFever=game.fever>0;
     game.fever=Math.max(0,game.fever-dt);
     if(wasFever&&!game.fever){
       game.stars=0;
+      // A temporary fever cookie never displaces a full board of real dough.
+      if(game.board?.portions.length===3&&game.hand&&!game.hand.flavors.length){
+        game.tray[game.tray.indexOf(game.hand)]=null;
+        refill();
+      }
       emit('cool',-1);
     }
     for(const i of slots){
@@ -243,5 +277,5 @@ function makeCounter(random=Math.random){
     }
     assignStar();
   }
-  return {game,events,advance,work,tap,dip,serve,pack,activate};
+  return {game,events,advance,work,tap,select,dip,serve,pack,activate};
 }

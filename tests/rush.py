@@ -64,13 +64,16 @@ with sync_playwright() as p:
         x,y=box['x']+box['width']/2,box['y']+box['height']/2
         unit=min(box['width']/580,box['height']/320)
         trace([(x-205*unit,y),(x+205*unit,y),(x-205*unit,y)])
-        assert page.get_attribute('#prep','data-stage')=='1'
+        assert page.get_attribute('#board','data-stage')=='1'
+        box=page.locator('#mat').bounding_box()
+        x,y=box['x']+box['width']/2,box['y']+box['height']/2
+        unit=min(box['width']/580,box['height']/320)
         trace([(x,y),(x-190*unit,y)])
         if first:shot('pulled')
         trace([(x,y),(x+190*unit,y)])
-        assert page.get_attribute('#prep','data-stage')=='2'
+        assert page.get_attribute('#board','data-stage')=='2'
         trace([(x+100*unit*math.cos(i*math.pi/8),y+100*unit*math.sin(i*math.pi/8)) for i in range(18)],1)
-        assert page.is_visible('#panRow'),page.inner_text('#guide')
+        assert page.locator('.pan:enabled').count()==1,page.inner_text('#guide')
     batch(True)
     shot('trays')
     if '--coat' in sys.argv:
@@ -90,13 +93,13 @@ with sync_playwright() as p:
     assert time==page.inner_text('#seconds')
     hit('#resume')
     page.wait_for_selector('#panel',state='hidden')
-    assert page.is_visible('#prep')
+    assert not page.is_visible('.pan:enabled')
     batch()
     hit(selector('bowl',0))
     shot('coated')
     # Pick up the cookie again, crossing other powders en route to the bear.
     trace([center('pan',0),center('bowl',2),center('guest',0)])
-    assert page.is_visible('#prep') and page.inner_text('#combo')=='2콤보'
+    assert not page.is_visible('.pan:enabled') and page.inner_text('#combo')=='2콤보'
     batch()
     hit(selector('bowl',2))
     hit(selector('guest',2))
@@ -139,8 +142,8 @@ with sync_playwright() as p:
     if '--box' in sys.argv:
         # Cook a fresh cookie for each of the three box slots.
         page.evaluate('kitchen.advance(13500-(60000-kitchen.game.left));handleEvents()')
-        if page.is_visible('#prep'):batch()
-        assert page.locator('.pan:visible').count()==1
+        if not page.is_visible('.pan:enabled'):batch()
+        assert page.locator('.pan:enabled').count()==1
         page.wait_for_selector('#box:visible')
         seal=page.locator('#boxSeal svg')
         assert seal.is_visible()
@@ -175,7 +178,7 @@ with sync_playwright() as p:
         i=0
         while page.is_visible('#counter') and page.inner_text('#seconds')!='1초':
             if page.is_enabled('#boost'):hit('#boost')
-            if page.is_visible('#prep'):
+            if not page.is_visible('.pan:enabled'):
                 if int(page.inner_text('#seconds')[:-1])<4:break
                 batch()
             page.wait_for_selector(selector('guest',i)+':not(.served):not(.leaving), #result:visible')

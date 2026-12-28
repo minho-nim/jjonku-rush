@@ -1,4 +1,4 @@
-"""Cook three different cookies for the same guest with real pointer input."""
+"""Cook four different cookies for the same guest with real pointer input."""
 import math
 from pathlib import Path
 import sys
@@ -19,23 +19,24 @@ with sync_playwright() as p:
         for point in coords[1:]:
             page.mouse.move(*point)
         page.mouse.up()
-    for grade,mood,comment,points in [('투박','unsure','피가 두꺼워…',150),('우수','smile','쫀득쫀득!',250),('명품','love','인생 쫀쿠!',270)]:
+    for grade,mood,comment,points in [('투박','unsure','피가 두꺼워…',150),('보통','content','쫄깃하네',230),('우수','smile','쫀득쫀득!',250),('명품','love','인생 쫀쿠!',270)]:
         page.goto(url)
         page.click('#playCafe')
         box=page.locator('#bench').bounding_box()
         cx,cy=box['x']+box['width']/2,box['y']+box['height']/2
         unit=min(box['width']/580,box['height']/320)
-        if grade=='투박':
+        if grade in ('투박','보통'):
             drag([(-80,0),(80,0)]*3)
-            for side in [-1,1]:
-                drag([(0,0),(75*side,0)]*2)
         else:
             drag([(-200,0),(200,0),(-200,0)])
-            for side in [-1,1]:
-                drag([(0,0),(155*side,0)])
+        box=page.locator('#mat').bounding_box()
+        cx,cy=box['x']+box['width']/2,box['y']+box['height']/2
+        unit=min(box['width']/580,box['height']/320)
+        for side in [-1,1]:
+            drag([(0,0),(75*side,0)]*2 if grade=='투박' else [(0,0),(155*side,0)])
         r=110 if grade=='명품' else 48
         drag([(r*math.cos(i*math.pi/8),r*math.sin(i*math.pi/8)) for i in range(18)])
-        assert page.locator('.pan .tag').all_text_contents()==[grade]
+        assert page.locator('.pan:enabled .tag').all_text_contents()==[grade]
         for cls in ('bowl','guest'):
             page.locator('.'+cls).nth(1).click()
         guest=page.locator('.guest').nth(1)

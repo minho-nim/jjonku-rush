@@ -37,13 +37,13 @@ function dialog(mode){
   const help=mode==='help';
   $('panelHeading').textContent=help?'60초 쫀쿠러쉬':'잠깐 쉬는 중';
   $('panelText').innerHTML=help?`<ol>
-  <li>팬 양 끝을 쓸면 바삭해져요.</li>
-  <li>피는 양쪽으로 길게! 점선을 따라 한 방향으로 굴려요.</li>
-  <li>한 알 완성! 가루를 찍고 손님을 눌러요.</li>
+  <li>팬 한 번 왕복에 한 알! 최대 세 알.</li>
+  <li>피를 양쪽으로 늘리고 같이 굴려요.</li>
+  <li>접시를 고르고 가루, 손님 순으로 톡톡!</li>
   <li>반반은 두 맛, 듬뿍은 두 번!</li>
   <li>솜씨당 20점, 취향 적중 +60점!</li>
   <li>4콤보 후 피버! 단체 주문은 15초.</li></ol>
-  <p>탭과 스페이스는 박자를 맞춰요. <br class="wrap">세 명을 놓치면 마감해요.<br>가루 1~5 · 손님 QWE <br class="wrap">상자 R · 피버 F</p>` : '';
+  <p>탭과 스페이스는 박자를 맞춰요. <br class="wrap">세 명을 놓치면 마감해요.<br>접시 ZXC · 가루 1~5 · 손님 QWE <br class="wrap">상자 R · 피버 F</p>` : '';
   $('version').hidden=!help;
 
   if(help) $('panelText').querySelectorAll('li').forEach((item,i)=>item.insertAdjacentHTML('afterbegin',[stoveImage(),cookieImage(),powderBowl(1),cookieImage(1,2),guestImage(0),cookieImage(2)][i]));

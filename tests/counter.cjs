@@ -31,7 +31,7 @@ const make=vm.runInNewContext(['src/config.js','src/counter.js'].map(f=>fs.readF
 }
 function batch(c){
   for(let i=0;i<10;i++)c.tap();
-  assert(c.game.hand&&!c.game.prep);
+  assert(c.game.hand&&!c.game.board);
 }
 {
   const c=make(()=>0),g=c.game;
@@ -201,3 +201,42 @@ for(let seed=0;seed<100;seed++){
 }
 assert.equal(combos.size,20);assert(times.size>10);
 console.log('OK: gesture steps, plate consumption, recovery, fever, half-and-half, 100 rounds with two timed offers and all twenty box recipes');
+
+// Each pan cycle earns exactly one portion. A shared roll preserves individual crispness.
+for(const n of [1,2,3]){
+  const c=make(),g=c.game;
+  for(let i=0;i<n;i++)c.work(0,1,null,i===1?null:{min:80,max:500});
+  if(n===3)c.work(0,1);
+  assert.equal(g.board.portions.length,n);
+  c.work(1,1,'left',{length:155});
+  c.work(0,1);
+  assert.equal(g.board.portions.length,n);
+  c.work(1,1,'right',{length:155});
+  c.work(2,1,null,{clockwise:true,radius:98});
+  assert.equal(g.tray.filter(Boolean).length,n);
+  assert.equal(g.perfectBatches,n===1?1:n-1);
+  for(let i=0;i<n;i++){
+    c.select(i);c.dip(i);
+    assert.deepEqual([...g.hand.quality],[i!==1,true,true]);
+  }
+  for(let i=n-1;i>=0;i--){
+    c.select(i);
+    assert.deepEqual([...g.hand.flavors],[i]);
+    c.serve(i);
+    assert.equal(g.guests[i].reaction.grade,i===1?2:3);
+    assert.equal(g.tray.filter(Boolean).length,i);
+    if(i===2)c.work(0,1);
+  }
+  assert.equal(g.sales,n);
+  if(n===3)assert.equal(g.board.portions.length,1);
+}
+{
+  const c=make(),g=c.game;
+  for(let i=0;i<3;i++)c.work(0,1);
+  g.heat=4;c.activate();c.advance(6000);
+  assert.equal(g.hand,null);
+  assert.equal(g.board.portions.length,3);
+  for(let i=0;i<6;i++)c.tap();
+  assert.equal(g.tray.filter(Boolean).length,3);
+}
+console.log('OK: 1–3 portions, individual grades and coatings, reverse service, fever recovery');
