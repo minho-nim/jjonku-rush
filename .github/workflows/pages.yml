@@ -23,7 +23,7 @@ jobs:
       url: ${{ steps.publish.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Verify static release
@@ -32,8 +32,8 @@ jobs:
           test -s docs/share.png
           cmp version.json docs/version.json
           grep -q '쫀쿠러쉬 by MINO' docs/index.html
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: docs
       - id: publish
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1
