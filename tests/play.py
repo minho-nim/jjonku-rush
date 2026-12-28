@@ -1,7 +1,8 @@
 """Check the single entry point, instructions, HUD, keyboard and restart at common sizes."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import sys
+import sys,json
+version="v"+json.loads(Path("version.json").read_text())["version"]
 
 out=Path('artifacts/layout')
 out.mkdir(parents=True,exist_ok=True)
@@ -22,9 +23,10 @@ with sync_playwright() as p:
             for s in selectors:
                 b=page.locator(s).bounding_box()
                 assert b and b['x']>=0 and b['y']>=0 and b['x']+b['width']<=w+.5 and b['y']+b['height']<=h+.5,(w,s,b)
-        check('home','#playCafe','#help','h1','#brand')
+        check('home','#playCafe','#help','h1','#brand','#menuVersion')
+        assert page.inner_text('#menuVersion')==version
         page.tap('#help')
-        assert page.locator('#version').is_visible()
+        assert page.locator('#version').is_visible() and page.inner_text('#version').endswith(version)
         check('help','#resume')
         page.tap('#resume')
         page.tap('#audio')
