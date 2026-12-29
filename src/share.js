@@ -1,6 +1,6 @@
 // A shared score is just an invitation. Never use it as a local high score.
 const sharePanel=$('sharePanel');
-const scoreCredit='by minlab';
+const scoreCredit=$('brand').textContent;
 const scoreTitle='쫀쿠러쉬 '+scoreCredit;
 const formatPoints=score=>score.toLocaleString('ko-KR')+'점';
 let challengeScore=null;

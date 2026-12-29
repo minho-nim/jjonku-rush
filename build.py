@@ -42,7 +42,8 @@ def filling():
 def uri(data,mime='image/svg+xml'):
     return 'data:'+mime+';base64,'+base64.b64encode(data).decode()
 
-html=(src/'index.html').read_text().replace('@@version',json.loads(version)['version'])
+credit='by minoffia'
+html=(src/'index.html').read_text().replace('@@version',json.loads(version)['version']).replace('@@credit',credit)
 for file in ('style.css','prep.js','prep.css','config.js','game.js','effects.js','counter.js','cafe.js','cafe-art.js','cafe.css','share.js','share.css'):
     html=html.replace('@@'+file,(src/file).read_text())
 subprocess.run(['pyftsubset','src/Jua.ttf','--text='+''.join(sorted(set(html)))+'0123456789','--flavor=woff','--output-file=artifacts/jua.woff'],check=True)

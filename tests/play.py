@@ -30,8 +30,12 @@ with sync_playwright() as p:
                 assert b and b['x']>=0 and b['y']>=0 and b['x']+b['width']<=w+.5 and b['y']+b['height']<=h+.5,(w,s,b)
         check('home','#playCafe','#help','h1','#brand','#menuVersion')
         assert page.inner_text('#menuVersion')==version
+        assert page.inner_text('#brand')=='by minoffia'
+        assert page.title()=='쫀쿠러쉬 by minoffia · 두쫀쿠 만들기'
+        assert page.locator('meta[property="og:title"]').get_attribute('content')=='쫀쿠러쉬 by minoffia'
+        assert page.locator('meta[property="og:image"]').get_attribute('content').endswith('share.png?v='+version[1:])
         page.tap('#help')
-        assert page.locator('#version').is_visible() and page.inner_text('#version').endswith(version)
+        assert page.locator('#version').is_visible() and page.inner_text('#version')=='by minoffia · '+version
         check('help','#resume')
         assert page.locator('#panel').evaluate('el=>el.scrollHeight<=el.clientHeight+1'),w
         page.tap('#resume')

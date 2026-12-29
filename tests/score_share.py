@@ -45,11 +45,11 @@ with sync_playwright() as pw:
     p.context.grant_permissions(['clipboard-read','clipboard-write'])
     p.goto(url)
     p.evaluate("localStorage.setItem('dujjon.singleBest','30000')")
-    assert p.inner_text('#brand')=='by MINO'
+    assert p.inner_text('#brand')=='by minoffia'
     p.tap('#playCafe')
     finish(p,17910)
     open_share(p)
-    assert p.get_attribute('#scoreCard','alt').startswith('쫀쿠러쉬 by minlab · 17,910점')
+    assert p.get_attribute('#scoreCard','alt').startswith('쫀쿠러쉬 by minoffia · 17,910점')
     assert p.is_hidden('#sendScore')
     p.tap('#copyScore')
     p.wait_for_selector('#shareStatus:has-text("복사했어요")')
@@ -103,7 +103,7 @@ with sync_playwright() as pw:
         p.evaluate("window.failure=''")
         p.tap('#sendScore')
         payload=p.evaluate('window.sent')
-        assert payload['title']=='쫀쿠러쉬 by minlab'
+        assert payload['title']=='쫀쿠러쉬 by minoffia'
         assert payload['url']==canonical+str(score) and f'{score:,}점' in payload['text']
         p.tap('#copyScore')
         assert p.input_value('#manualScore')==payload['text']+'\n'+payload['url']

@@ -1,4 +1,4 @@
-# <img src="src/icon.png" width="40" alt=""> 쫀쿠러쉬 by MINO
+# <img src="src/icon.png" width="40" alt=""> 쫀쿠러쉬 by minoffia
 
 **[바로 플레이하기](https://minho-nim.github.io/jjonku-rush/)**
 
@@ -8,6 +8,7 @@
 
 ## 새 소식
 
+- **v0.8.8** — 시작 화면부터 점수 공유 카드까지 ‘by minoffia’가 표시돼요.
 - **v0.8.7** — 점수 공유로 저장한 기록 카드에 ‘by minlab’이 표시돼요.
 - **v0.8.6** — 결과 화면에서 점수 공유를 눌러 친구에게 기록을 보내고, 나만의 두쫀쿠 기록 이미지도 저장해 보세요.
 - **v0.8.5** — 냄비를 저으면서 다른 손으로 쿠키를 건네 보세요. 도마에 굴리기가 보이면 팬의 속은 그대로 두고 굴려요.
