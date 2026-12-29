@@ -51,6 +51,11 @@ function cafeOver(){
   $('stars').textContent=g.sales+'개 판매 · '+g.score+'점';
   $('score').textContent='최대 '+g.peak+'콤보  ·  최고 '+Math.max(best,g.score)+'점';
   $('receipt').textContent='명품 '+g.perfectBatches+'알 · 취향 적중 '+g.tips+'명 · 하트 눈 '+g.pleased+'명';
+  if(challengeScore!==null){
+    const difference=g.score-challengeScore;
+    $('result').querySelector('h2').textContent=difference>0?'친구 기록 돌파!':difference===0?'동점이에요!':'다시 도전해요!';
+    $('score').textContent='최대 '+g.peak+'콤보 · 친구 기록 '+formatPoints(challengeScore);
+  }
   $('again').focus({preventScroll:true});
   sfx(g.sales?'yay':'oops');
 }

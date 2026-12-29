@@ -1,0 +1,33 @@
+/* The replay button stays in the same place, with sharing and home underneath. */
+#againButtons{grid-template-columns:auto auto;gap:2.1dvh .65em;align-items:center}
+#again{grid-column:1/-1}
+#againButtons button:not(#again){width:100%;padding-inline:.9em;font-size:clamp(17px,min(5vw,2.8dvh),32px)}
+#shareScore{background:#ffdf69;box-shadow:inset 0 -.18em #ffb943,inset 0 .16em #fff5ba,0 .12em var(--ink),0 .26em #a35a3236}
+#menuButtons #playCafe.challenge{font-size:clamp(21px,min(6.75vw,4dvh),50px);padding-inline:.75em}
+#sharePanel{width:min(390px,94vw);border-width:3px;padding:15px 18px 12px;border-radius:23px;max-height:94dvh;overscroll-behavior:contain}
+#sharePanel[open]{display:grid;align-items:center;justify-items:center;gap:10px}
+#sharePanel #closeShare{position:absolute;right:8px;top:8px;width:44px;height:44px;min-height:44px;margin:0;padding:0;border-width:2px;font-size:20px}
+.shareArt{width:min(78vw,36dvh,280px);aspect-ratio:4/5;display:grid;place-items:center}
+#scoreCard{width:100%;border-radius:12px;pointer-events:auto;-webkit-touch-callout:default}
+.shareActions{width:100%;display:grid;gap:10px;justify-items:center}
+#shareHeading{font-size:clamp(22px,3.45dvh,30px)}
+.shareActions button{width:90%;margin:0;min-height:44px;height:clamp(44px,6.4dvh,54px);font-size:clamp(18px,2.7dvh,24px);border-width:3px}
+.shareActions button.primary{font-size:clamp(21px,3dvh,27px)}
+.shareActions button:disabled{opacity:.6}
+#shareStatus{font-size:clamp(13px,1.9dvh,16px);line-height:1.3;word-break:keep-all;color:#733c25;padding:4px 0 3px}
+#manualScore{width:100%;font:16px/1.3 sans-serif;border:2px solid #955d39;border-radius:8px;resize:none}
+@media(max-height:670px) and (orientation:portrait){
+ #againButtons{gap:1.85dvh 10px}
+ #again{height:10dvh;min-height:48px}
+ .shareArt{width:min(62vw,32dvh)}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #againButtons{gap:2.3vw;display:flex}
+ #againButtons button:not(#again){width:auto;font-size:clamp(16px,4.7dvh,23px)}
+ #sharePanel{width:min(615px,95vw);grid-template-columns:auto 1fr;padding:12px}
+ .shareArt{width:min(38vw,65dvh)}
+ .shareActions{gap:8px}
+ #shareHeading{font-size:21px}
+ #sharePanel #closeShare{top:5px;right:5px}
+ #shareStatus{font-size:13px}
+}

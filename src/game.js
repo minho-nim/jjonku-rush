@@ -89,7 +89,7 @@ $('toMenu').onclick=()=>{sfx();show('menu');$('playCafe').focus()};
 rushButton($('playCafe'),openCafe);
 rushButton($('again'),openCafe);
 document.addEventListener('keydown',e=>{
-  if($('panel').open)return;
+  if($('panel').open||$('sharePanel').open)return;
   if(state.view==='cafe'){
     if(e.code==='Escape'){e.preventDefault();dialog('pause')}
     else cafeKey(e);

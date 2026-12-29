@@ -13,7 +13,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=@@version">
 <style>@@style.css
 @@cafe.css
-@@prep.css</style>
+@@prep.css
+@@share.css</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -39,7 +40,7 @@
 <svg class="gleam e"><use href="#heart"/></svg>
 </div>
 <div id="menuButtons">
-<button class="primary" id="playCafe"><svg><use href="#play"/></svg>러쉬 시작</button>
+<button class="primary" id="playCafe"><svg><use href="#play"/></svg><span id="startText">러쉬 시작</span></button>
 <button id="help"><svg><use href="#book"/></svg>게임 방법</button>
 </div>
 </section>
@@ -97,7 +98,7 @@
 <h2>영업 종료!</h2>
 <div id="stars"></div>
 <p id="score"></p><p id="receipt"></p>
-<div id="againButtons"><button class="primary" id="again">다시 도전</button><button id="toMenu">처음으로</button></div>
+<div id="againButtons"><button class="primary" id="again">다시 도전</button><button id="shareScore" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V3M9 10l7-7 7 7M6 15H4v13h24V15h-2"/></svg>점수 공유</button><button id="toMenu">처음으로</button></div>
 </section>
 <button class="round" id="pause" aria-label="일시 정지" hidden><svg viewBox="0 0 32 32"><path d="M10 7V25M22 7V25" stroke-width="6"/></svg></button>
 <aside>
@@ -106,6 +107,18 @@
 </aside>
 </main>
 <dialog aria-labelledby="panelHeading" id="panel"><h2 id="panelHeading"></h2><div id="panelText"></div><small id="version" hidden>by MINO · v@@version</small><button class="primary" id="resume"></button><button id="quit">처음으로</button></dialog>
+<dialog id="sharePanel" aria-labelledby="shareHeading">
+  <div class="shareArt"><img id="scoreCard" hidden alt=""><span id="cardWait">기록을 그리고 있어요</span></div>
+  <div class="shareActions">
+    <h2 id="shareHeading">점수 공유</h2>
+    <button id="sendScore" class="primary" hidden>친구에게 보내기</button>
+    <button id="copyScore">기록과 링크 복사</button>
+    <button id="saveScore" disabled>이미지 저장</button>
+    <p role="status" id="shareStatus"></p>
+    <textarea id="manualScore" aria-label="복사할 기록과 링크" readonly hidden rows="3"></textarea>
+  </div>
+  <button id="closeShare" aria-label="닫기"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+</dialog>
 <script>
 'use strict';
 @@config.js
@@ -114,6 +127,7 @@
 @@effects.js
 @@game.js
 @@prep.js
+@@share.js
 @@cafe.js
 </script>
 </body></html>
