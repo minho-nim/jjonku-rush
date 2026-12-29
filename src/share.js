@@ -1,5 +1,7 @@
 // A shared score is just an invitation. Never use it as a local high score.
 const sharePanel=$('sharePanel');
+const scoreCredit='by minlab';
+const scoreTitle='쫀쿠러쉬 '+scoreCredit;
 const formatPoints=score=>score.toLocaleString('ko-KR')+'점';
 let challengeScore=null;
 function readChallenge(){
@@ -13,7 +15,7 @@ window.addEventListener('hashchange',readChallenge);
 
 function scoreMessage({score,sales,peak}){
   return {
-    title:'쫀쿠러쉬 by MINO',
+    title:scoreTitle,
     text:'쫀쿠러쉬에서 '+formatPoints(score)+' 달성!\n두쫀쿠 '+sales+'개 판매 · 최대 '+peak+'콤보\n내 기록에 도전해 봐!',
     url:'https://minho-nim.github.io/jjonku-rush/#score='+score
   };
@@ -59,7 +61,7 @@ async function drawScoreCard({score,sales,peak,perfectBatches}){
   c.shadowColor='#a75b42';c.shadowOffsetY=12;
   c.fillStyle='#fff8df';c.fill();c.shadowOffsetY=0;
   c.strokeStyle=ink;c.lineWidth=9;c.stroke();
-  lettering('by MINO',540,128,48);
+  lettering(scoreCredit,540,128,48);
   c.drawImage(logo,215,147,650,254);
   c.drawImage(hero,227,383,626,431);
   sparkle(215,531,.95);sparkle(270,477,.44);
@@ -98,7 +100,7 @@ $('shareScore').onclick=async()=>{
     const image=await drawScoreCard(round);
     if(round!==sharedRound)return;
     card.src=image;
-    card.alt='쫀쿠러쉬 by MINO · '+formatPoints(round.score)+' · '+round.sales+'개 판매 · 최대 '+round.peak+'콤보 · 명품 '+round.perfectBatches+'알';
+    card.alt=scoreTitle+' · '+formatPoints(round.score)+' · '+round.sales+'개 판매 · 최대 '+round.peak+'콤보 · 명품 '+round.perfectBatches+'알';
     card.hidden=false;
     $('cardWait').hidden=true;
     $('saveScore').disabled=false;
